@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAST</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  /* 절제된 팔레트 — 인디고 메인 + 중립 그레이, 강조는 최소한 */
+  --primary:#4F46E5;--primary-dark:#4338CA;--primary-light:#EEF0FF;--primary-mid:#C7CCFB;
+  --accent:#F59E0B;--accent-light:#FFF7ED;
+  --teal:#0D9488;--teal-light:#F0FDFA;
+  --green:#16A34A;--green-light:#F0FDF4;
+  --sky:#0284C7;--sky-light:#F0F9FF;
+  --rose:#E11D48;--rose-light:#FFF1F2;
+
+  --gray-50:#FAFAFB;--gray-100:#F4F4F6;--gray-200:#E8E8EC;--gray-300:#D4D4DA;
+  --gray-400:#9CA0AB;--gray-600:#52555F;--gray-800:#27282E;--gray-900:#16171B;
+  --text-primary:#1A1B20;--text-secondary:#52555F;--text-tertiary:#9CA0AB;
+  --border:#ECECEF;--border-strong:#E0E0E5;--border-focus:#A5ABF8;
+  --shadow-xs:0 1px 2px rgba(20,22,30,0.04);
+  --shadow-sm:0 1px 3px rgba(20,22,30,0.05),0 1px 2px rgba(20,22,30,0.03);
+  --shadow-md:0 6px 20px rgba(20,22,30,0.06),0 2px 6px rgba(20,22,30,0.04);
+  --shadow-lg:0 24px 48px rgba(20,22,30,0.1);
+  --radius-sm:10px;--radius:14px;--radius-lg:18px;--radius-xl:24px;
+  --font-body:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-serif:'Noto Serif KR',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-body);background:var(--gray-50);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-0.01em;}
+
+/* ── 헤더 ── */
+.header{background:rgba(255,255,255,0.85);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--border);padding:0 1.5rem;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#6366F1,#4F46E5);border-radius:11px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;box-shadow:0 2px 10px rgba(79,70,229,0.3);}
+.logo-text{font-family:var(--font-serif);font-size:20px;font-weight:800;color:var(--text-primary);letter-spacing:0.02em;}
+.logo-sub{font-size:11px;color:var(--text-tertiary);margin-left:2px;margin-top:1px;}
+.header-nav{display:flex;gap:2px;}
+.nav-btn{padding:8px 14px;border-radius:var(--radius-sm);border:none;background:transparent;color:var(--text-secondary);font-size:14px;font-family:var(--font-body);cursor:pointer;transition:all 0.18s;font-weight:500;}
+.nav-btn:hover{background:var(--gray-100);color:var(--text-primary);}
+.nav-btn.active{background:var(--primary-light);color:var(--primary);font-weight:600;}
+
+.main{max-width:760px;margin:0 auto;padding:1.75rem 1rem 3rem;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── 카드 ── */
+.card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.6rem;margin-bottom:1rem;box-shadow:var(--shadow-sm);}
+.card-title{font-family:var(--font-serif);font-size:18px;font-weight:600;color:var(--text-primary);margin-bottom:0.5rem;letter-spacing:-0.02em;}
+.card-desc{font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:1.4rem;}
+
+/* ── 현재 단계 배너 (SVG 산길 포함) ── */
+.stage-banner{background:linear-gradient(140deg,#312e81 0%,#3730A3 55%,#1e3a8a 100%);border-radius:var(--radius-lg);margin-bottom:1.25rem;overflow:hidden;color:white;box-shadow:var(--shadow-sm);}
+.stage-top{display:flex;align-items:center;gap:14px;padding:1.3rem 1.5rem 0.7rem;}
+.stage-icon{font-size:30px;flex-shrink:0;}
+.stage-label{font-size:11.5px;opacity:0.7;letter-spacing:0.04em;margin-bottom:3px;}
+.stage-name{font-size:19px;font-weight:700;font-family:var(--font-serif);letter-spacing:-0.01em;}
+.stage-desc{font-size:13px;opacity:0.85;margin-top:3px;line-height:1.5;}
+.stage-badge-pill{margin-left:auto;background:rgba(255,255,255,0.18);border-radius:999px;padding:5px 15px;font-size:12.5px;font-weight:600;white-space:nowrap;}
+.stage-svg-wrap{width:100%;display:block;}
+
+/* ── 폼 요소 ── */
+.form-label{font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:9px;display:block;letter-spacing:-0.01em;}
+.form-group{margin-bottom:1.25rem;}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{padding:7px 15px;border-radius:999px;border:1px solid var(--border-strong);background:white;font-size:13.5px;color:var(--text-secondary);cursor:pointer;transition:all 0.18s;font-family:var(--font-body);font-weight:500;}
+.tag:hover{border-color:var(--primary-mid);color:var(--primary);background:var(--primary-light);}
+.tag.on{background:var(--primary);color:white;border-color:var(--primary);font-weight:600;}
+textarea{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius);padding:13px 15px;font-size:14.5px;font-family:var(--font-body);color:var(--text-primary);background:white;resize:vertical;min-height:84px;line-height:1.65;transition:all 0.18s;}
+textarea:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 4px rgba(79,70,229,0.1);}
+textarea::placeholder{color:var(--text-tertiary);}
+input[type=text]{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius);padding:11px 15px;font-size:14.5px;font-family:var(--font-body);color:var(--text-primary);background:white;transition:all 0.18s;}
+input[type=text]:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 4px rgba(79,70,229,0.1);}
+
+/* ── 버튼 ── */
+.btn-primary{width:100%;padding:14px;border-radius:var(--radius);border:none;background:var(--primary);color:white;font-size:15px;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:all 0.18s;margin-top:0.5rem;box-shadow:0 2px 10px rgba(79,70,229,0.22);}
+.btn-primary:hover{background:var(--primary-dark);box-shadow:0 6px 18px rgba(79,70,229,0.3);transform:translateY(-1px);}
+.btn-primary:active{transform:translateY(0);}
+.btn-primary:disabled{background:var(--gray-200);color:var(--text-tertiary);cursor:not-allowed;box-shadow:none;transform:none;}
+.btn-sm{padding:9px 18px;border-radius:var(--radius-sm);border:none;background:var(--primary);color:white;font-size:13.5px;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:all 0.18s;}
+.btn-sm:hover{background:var(--primary-dark);}
+.btn-outline{padding:9px 18px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:white;color:var(--text-secondary);font-size:13.5px;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:all 0.18s;}
+.btn-outline:hover{background:var(--gray-50);border-color:var(--primary-mid);color:var(--primary);}
+
+/* ── 로딩 ── */
+.loading{display:none;text-align:center;padding:2rem;color:var(--text-secondary);font-size:14px;}
+.loading.show{display:block;}
+.dots{display:inline-flex;gap:5px;margin-left:8px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--primary);animation:bounce 1.2s infinite;}
+.dot:nth-child(2){animation-delay:0.2s;}
+.dot:nth-child(3){animation-delay:0.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:0.4;}40%{transform:translateY(-6px);opacity:1;}}
+
+/* ── AI 박스 ── */
+.ai-box{display:none;background:var(--primary-light);border:1px solid var(--primary-mid);border-radius:var(--radius);padding:1.1rem 1.3rem;margin-top:1rem;font-size:14.5px;line-height:1.75;color:var(--text-secondary);}
+.ai-box.show{display:block;}
+.ai-label{font-size:11.5px;font-weight:700;color:var(--primary);letter-spacing:0.04em;margin-bottom:0.5rem;}
+
+/* ── 격려 팝업 ── */
+.encourage-popup{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:white;border:1px solid var(--primary-mid);border-radius:var(--radius-lg);padding:1rem 1.5rem;box-shadow:var(--shadow-lg);z-index:400;opacity:0;transition:all 0.3s;pointer-events:none;text-align:center;min-width:260px;}
+.encourage-popup.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.encourage-emoji{font-size:28px;margin-bottom:6px;}
+.encourage-text{font-size:14.5px;color:var(--text-primary);font-weight:600;}
+
+/* ── 멘토 카드 ── */
+.mentor-list{display:none;margin-top:1rem;}
+.mentor-list.show{display:block;}
+.mentor-header{font-size:13.5px;color:var(--text-tertiary);margin-bottom:0.75rem;font-weight:500;}
+.mentor-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.3rem 1.4rem;margin-bottom:0.75rem;box-shadow:var(--shadow-sm);display:flex;gap:14px;align-items:flex-start;transition:all 0.18s;}
+.mentor-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.avatar{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:16px;font-weight:600;flex-shrink:0;}
+.av-blue{background:var(--primary-light);color:var(--primary-dark);}
+.av-teal{background:var(--teal-light);color:var(--teal);}
+.av-indigo{background:var(--primary-light);color:var(--primary);}
+.mentor-body{flex:1;}
+.mentor-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.mentor-name{font-size:15.5px;font-weight:600;color:var(--text-primary);}
+.match-score{font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-light);padding:4px 12px;border-radius:999px;}
+.mentor-meta{font-size:13px;color:var(--text-tertiary);margin-bottom:9px;}
+.badge-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px;}
+.badge{font-size:12px;padding:4px 11px;border-radius:7px;font-weight:600;}
+.badge-blue{background:var(--primary-light);color:var(--primary);}
+.badge-teal{background:var(--teal-light);color:var(--teal);}
+.badge-amber{background:var(--accent-light);color:var(--accent);}
+.badge-indigo{background:var(--primary-light);color:var(--primary);}
+.mentor-reason{font-size:13.5px;color:var(--text-secondary);line-height:1.65;padding:11px 13px;background:var(--gray-50);border-radius:var(--radius-sm);margin-bottom:11px;}
+.reason-label{font-size:11.5px;color:var(--text-tertiary);margin-bottom:4px;font-weight:700;letter-spacing:0.02em;}
+
+/* ── 해시태그 ── */
+.hashtag{font-size:12.5px;color:var(--primary);background:var(--primary-light);padding:3px 11px;border-radius:7px;cursor:pointer;display:inline-block;margin:2px;font-weight:500;transition:all 0.15s;}
+
+/* ── 첨부파일 ── */
+.attachment-chip{display:inline-flex;align-items:center;gap:6px;background:var(--gray-50);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:8px 13px;margin-bottom:0.75rem;font-size:13px;color:var(--text-primary);font-weight:500;text-decoration:none;transition:all 0.18s;}
+.attachment-chip:hover{background:var(--primary-light);border-color:var(--primary-mid);color:var(--primary);}
+.attachment-chip .attachment-size{color:var(--text-tertiary);font-weight:400;font-size:11.5px;}
+.hashtag:hover{background:var(--primary);color:white;}
+.search-bar{display:flex;gap:8px;margin-bottom:1rem;}
+.search-bar input{flex:1;}
+.search-bar button{padding:11px 20px;border-radius:var(--radius);border:none;background:var(--primary);color:white;font-size:13.5px;font-family:var(--font-body);cursor:pointer;font-weight:600;transition:all 0.18s;}
+.search-bar button:hover{background:var(--primary-dark);}
+
+/* ── 장인성 진단 ── */
+.diag-question{padding:1.2rem 1.3rem;border:1px solid var(--border);border-radius:var(--radius);background:white;margin-bottom:11px;transition:border-color 0.18s;}
+.diag-question:hover{border-color:var(--border-strong);}
+.diag-q-label{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:6px;line-height:1.55;}
+.diag-q-sub{font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:600;background:var(--primary-light);display:inline-block;padding:3px 11px;border-radius:999px;}
+.diag-options{display:flex;gap:5px;}
+.diag-opt{flex:1;padding:9px 2px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:white;font-size:11px;line-height:1.25;color:var(--text-secondary);cursor:pointer;text-align:center;transition:all 0.18s;font-family:var(--font-body);font-weight:500;}
+.diag-opt:hover{border-color:var(--primary-mid);color:var(--primary);background:var(--primary-light);}
+.diag-opt.on{background:var(--primary);color:white;border-color:var(--primary);font-weight:600;}
+.radar-wrap{position:relative;height:300px;margin:1.25rem 0;}
+.score-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:1.25rem;}
+.score-item{background:var(--gray-50);border-radius:var(--radius);padding:12px 8px;text-align:center;border:1px solid var(--border);}
+.score-num{font-size:21px;font-weight:700;color:var(--primary);}
+.score-label{font-size:11.5px;color:var(--text-tertiary);margin-top:3px;font-weight:500;}
+
+/* ── 절정 일지 ── */
+.journal-item{padding:1.1rem 1.2rem;border:1px solid var(--border);border-radius:var(--radius);background:white;display:flex;gap:13px;align-items:flex-start;margin-bottom:9px;box-shadow:var(--shadow-xs);}
+.journal-dot{width:9px;height:9px;border-radius:50%;background:var(--primary);margin-top:7px;flex-shrink:0;}
+.journal-text{font-size:14.5px;color:var(--text-primary);line-height:1.7;margin-bottom:5px;}
+.journal-meta{font-size:12.5px;color:var(--text-tertiary);}
+.journal-emotion{font-size:12px;padding:3px 11px;border-radius:999px;background:var(--primary-light);color:var(--primary);display:inline-block;margin-bottom:6px;font-weight:600;}
+.emotion-card-btn{display:flex;flex-direction:column;align-items:flex-start;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border-strong);background:white;cursor:pointer;transition:all 0.18s;font-family:var(--font-body);text-align:left;}
+.emotion-card-btn:hover{border-color:var(--primary-mid);}
+.emotion-card-btn.on{border-color:var(--primary);background:var(--primary-light);}
+.emotion-card-icon{font-size:22px;margin-bottom:5px;}
+.emotion-card-label{font-size:14.5px;font-weight:600;color:var(--text-primary);margin-bottom:3px;}
+.emotion-card-sub{font-size:12px;color:var(--text-tertiary);line-height:1.45;}
+
+/* ── 매개물 갤러리 ── */
+.mediator-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px;margin-bottom:1rem;}
+.mediator-card{padding:1.1rem;border:1px solid var(--border);border-radius:var(--radius);background:white;transition:all 0.18s;cursor:default;}
+.mediator-card:hover{box-shadow:var(--shadow-md);border-color:var(--primary-mid);transform:translateY(-2px);}
+.mediator-icon{font-size:26px;margin-bottom:9px;}
+.mediator-name{font-size:14.5px;font-weight:600;color:var(--text-primary);margin-bottom:4px;}
+.mediator-desc{font-size:12.5px;color:var(--text-secondary);line-height:1.5;}
+.add-mediator-card{padding:1.1rem;border:1.5px dashed var(--border-strong);border-radius:var(--radius);background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px;color:var(--text-tertiary);font-size:13px;gap:6px;transition:all 0.18s;}
+.add-mediator-card:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light);}
+.gallery-tab-btn{padding:9px 20px;border-radius:999px;border:1px solid var(--border-strong);background:white;font-size:13.5px;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);transition:all 0.18s;font-weight:500;}
+.gallery-tab-btn.active{background:var(--primary);color:white;border-color:var(--primary);font-weight:600;}
+
+/* ── 공유 매개물 ── */
+.shared-med-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.4rem;margin-bottom:1rem;box-shadow:var(--shadow-sm);}
+.shared-med-header{display:flex;align-items:center;gap:12px;margin-bottom:0.85rem;}
+.shared-med-icon{width:46px;height:46px;border-radius:14px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.shared-med-meta{flex:1;}
+.shared-med-name{font-size:15.5px;font-weight:600;color:var(--text-primary);}
+.shared-med-author{font-size:12.5px;color:var(--text-tertiary);margin-top:3px;}
+.shared-med-body{font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:1rem;}
+.reaction-row{display:flex;gap:8px;margin-bottom:0.85rem;flex-wrap:wrap;}
+.reaction-btn{padding:6px 13px;border-radius:999px;border:1px solid var(--border-strong);background:white;font-size:12.5px;cursor:pointer;font-family:var(--font-body);transition:all 0.18s;display:flex;align-items:center;gap:4px;font-weight:500;}
+.reaction-btn:hover{border-color:var(--primary-mid);background:var(--primary-light);}
+.reaction-btn.reacted{background:var(--primary-light);border-color:var(--primary-mid);color:var(--primary);font-weight:600;}
+.comment-section{border-top:1px solid var(--border);padding-top:0.85rem;}
+.comment-item{display:flex;gap:8px;margin-bottom:0.7rem;align-items:flex-start;}
+.comment-avatar{width:30px;height:30px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;flex-shrink:0;}
+.comment-bubble{background:var(--gray-50);border-radius:4px var(--radius) var(--radius) var(--radius);padding:8px 12px;flex:1;}
+.comment-author{font-size:11.5px;font-weight:600;color:var(--text-secondary);margin-bottom:3px;}
+.comment-text{font-size:13.5px;color:var(--text-primary);line-height:1.55;}
+.comment-input-row{display:flex;gap:8px;margin-top:0.85rem;}
+.comment-input-row input{flex:1;border:1px solid var(--border-strong);border-radius:999px;padding:9px 15px;font-size:13.5px;font-family:var(--font-body);background:white;}
+.comment-input-row input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(79,70,229,0.08);}
+.comment-send-btn{padding:9px 18px;border-radius:999px;border:none;background:var(--primary);color:white;font-size:13.5px;cursor:pointer;font-family:var(--font-body);font-weight:600;white-space:nowrap;transition:background 0.18s;}
+.comment-send-btn:hover{background:var(--primary-dark);}
+
+/* ── 교사 마당 ── */
+.plateau-hero{background:linear-gradient(140deg,#312e81 0%,#3730A3 50%,#1e3a8a 100%);border-radius:var(--radius-xl);margin-bottom:1rem;color:white;position:relative;overflow:hidden;}
+.plateau-text-area{padding:1.9rem 1.9rem 0 1.9rem;}
+.plateau-title{font-family:var(--font-serif);font-size:23px;font-weight:700;margin-bottom:7px;letter-spacing:-0.02em;}
+.plateau-sub{font-size:14px;opacity:0.85;line-height:1.6;}
+.plateau-stats{display:flex;gap:22px;margin-top:0.9rem;}
+.plateau-stat{font-size:13px;opacity:0.85;}
+.plateau-stat span{font-weight:700;font-size:18px;opacity:1;}
+.plateau-svg-wrap{width:100%;margin-top:0.6rem;}
+.community-tabs{display:flex;gap:7px;margin-bottom:1.25rem;flex-wrap:wrap;}
+
+/* ── 메인 탭 ── */
+.community-main-tab{flex:1;padding:13px 14px;border-radius:var(--radius);border:1px solid var(--border-strong);background:white;color:var(--text-secondary);font-size:14.5px;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:all 0.18s;text-align:center;line-height:1.35;}
+.community-main-tab.active{background:var(--primary);color:white;border-color:var(--primary);box-shadow:0 4px 12px rgba(79,70,229,0.25);}
+.community-main-tab:hover:not(.active){background:var(--gray-50);border-color:var(--primary-mid);}
+
+/* ── 게시물 카드 ── */
+.post-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.3rem 1.4rem;margin-bottom:0.75rem;box-shadow:var(--shadow-xs);transition:all 0.18s;}
+.post-card:hover{box-shadow:var(--shadow-sm);}
+.post-header{display:flex;align-items:center;gap:11px;margin-bottom:0.85rem;}
+.post-author{font-size:14.5px;font-weight:600;color:var(--text-primary);}
+.post-time{font-size:12.5px;color:var(--text-tertiary);}
+.post-tag{font-size:11.5px;padding:3px 10px;border-radius:6px;font-weight:600;margin-left:4px;}
+.post-tag-master{background:#FEF3C7;color:#92400E;}
+.post-tag-plateau{background:var(--primary-light);color:var(--primary);}
+.post-tag-skilled{background:#FCE7F3;color:#9D174D;}
+.post-tag-growing{background:var(--green-light);color:var(--green);}
+.post-tag-sprout{background:var(--green-light);color:var(--green);}
+.post-content{font-size:14.5px;color:var(--text-secondary);line-height:1.75;margin-bottom:1rem;}
+.post-footer{display:flex;gap:16px;}
+.post-action{font-size:13px;color:var(--text-tertiary);cursor:pointer;display:flex;align-items:center;gap:5px;transition:color 0.15s;background:none;border:none;font-family:var(--font-body);padding:0;font-weight:500;}
+.post-action:hover{color:var(--primary);}
+
+/* ── 프로필 ── */
+.profile-header{display:flex;align-items:center;gap:16px;margin-bottom:1.5rem;padding-bottom:1.4rem;border-bottom:1px solid var(--border);}
+.profile-avatar{width:66px;height:66px;border-radius:20px;background:linear-gradient(135deg,#6366F1,#4F46E5);color:white;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(79,70,229,0.3);}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.stat-card{background:var(--gray-50);border-radius:var(--radius);padding:1.1rem 1rem;text-align:center;border:1px solid var(--border);}
+.stat-num{font-size:25px;font-weight:700;color:var(--text-primary);font-family:var(--font-serif);}
+.stat-label{font-size:12px;color:var(--text-tertiary);margin-top:4px;font-weight:500;}
+
+/* ── 내부 탭 ── */
+.inner-tabs{display:flex;gap:6px;margin-bottom:1.25rem;border-bottom:1px solid var(--border);padding-bottom:0.85rem;overflow-x:auto;}
+.inner-tab{padding:8px 17px;border-radius:var(--radius-sm);border:none;background:transparent;font-size:14px;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);transition:all 0.18s;white-space:nowrap;font-weight:500;}
+.inner-tab:hover{background:var(--gray-100);}
+.inner-tab.active{background:var(--primary-light);color:var(--primary);font-weight:700;}
+
+/* ── 모달 ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(20,22,30,0.5);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;animation:fadeIn 0.2s ease;}
+.modal{background:white;border-radius:var(--radius-xl);padding:2rem;max-width:440px;width:90%;box-shadow:var(--shadow-lg);}
+.modal-title{font-family:var(--font-serif);font-size:18px;font-weight:600;margin-bottom:0.6rem;}
+.modal-body{font-size:14.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:1.4rem;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;}
+.btn-secondary{padding:11px 20px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:white;color:var(--text-secondary);font-size:14px;font-family:var(--font-body);cursor:pointer;font-weight:500;transition:all 0.18s;}
+.btn-secondary:hover{background:var(--gray-50);}
+.btn-modal-ok{padding:11px 20px;border-radius:var(--radius-sm);border:none;background:var(--primary);color:white;font-size:14px;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:background 0.18s;}
+.btn-modal-ok:hover{background:var(--primary-dark);}
+
+/* ── 토스트 ── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--gray-900);color:white;padding:12px 24px;border-radius:999px;font-size:14px;z-index:300;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;font-weight:500;box-shadow:var(--shadow-md);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.section-title-sm{font-size:15.5px;font-weight:600;color:var(--text-primary);}
+.section-badge{font-size:11.5px;padding:3px 12px;border-radius:999px;background:var(--primary-light);color:var(--primary);font-weight:600;}
+
+/* ── 크레딧 ── */
+.credit-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#FBBF24,#F59E0B);color:white;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;box-shadow:0 2px 6px rgba(245,158,11,0.3);}
+.credit-toast{position:fixed;top:80px;right:1rem;background:linear-gradient(135deg,#FBBF24,#F59E0B);color:white;padding:11px 18px;border-radius:var(--radius);font-size:13.5px;font-weight:600;z-index:350;opacity:0;transform:translateY(-10px);transition:all 0.3s;pointer-events:none;box-shadow:var(--shadow-md);}
+.credit-toast.show{opacity:1;transform:translateY(0);}
+
+/* ── 닉네임 배너 ── */
+.nickname-bar{background:var(--gray-100);border:1px solid var(--border);border-radius:var(--radius);padding:11px 15px;margin-bottom:1rem;display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text-secondary);flex-wrap:wrap;}
+.nickname-bar strong{font-weight:700;color:var(--text-primary);}
+.nickname-bar .nick-edit{color:var(--primary);cursor:pointer;font-weight:600;margin-left:auto;}
+.nickname-bar .nick-edit:hover{text-decoration:underline;}
+
+/* ── 뱃지 시스템 ── */
+.my-badge{display:inline-block;padding:5px 13px;border-radius:999px;font-size:13px;font-weight:600;}
+.badge-sprout{background:var(--green-light);color:var(--green);}
+.badge-growing{background:var(--sky-light);color:var(--sky);}
+.badge-skilled{background:#FCE7F3;color:#9D174D;}
+.badge-plateau{background:var(--primary-light);color:var(--primary);}
+.badge-master{background:#FEF3C7;color:#92400E;}
+
+.badge-road{display:flex;flex-direction:column;gap:0;}
+.badge-step{display:flex;gap:14px;align-items:flex-start;padding:1.1rem;border-radius:var(--radius);transition:background 0.18s;}
+.badge-step.achieved{background:var(--green-light);}
+.badge-step.in-progress{background:var(--accent-light);}
+.badge-step.locked{background:var(--gray-50);opacity:0.75;}
+.badge-icon-wrap{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;}
+.badge-step-content{flex:1;}
+.badge-step-header{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;}
+.badge-step-name{font-size:15.5px;font-weight:600;color:var(--text-primary);}
+.badge-achieved-label{font-size:11px;padding:3px 10px;border-radius:999px;background:#BBF7D0;color:#064E3B;font-weight:600;}
+.badge-progress-label{font-size:11px;padding:3px 10px;border-radius:999px;background:#FDE68A;color:#78350F;font-weight:600;}
+.badge-locked-label{font-size:11px;padding:3px 10px;border-radius:999px;background:var(--gray-200);color:var(--gray-600);font-weight:500;}
+.badge-step-desc{font-size:13.5px;color:var(--text-secondary);margin-bottom:5px;line-height:1.5;}
+.badge-theory{font-size:12px;color:var(--text-tertiary);font-style:italic;}
+.badge-connector{width:2px;height:18px;background:var(--gray-200);margin-left:24px;}
+.badge-progress-bar-wrap{margin-top:11px;}
+.badge-progress-items{display:flex;flex-direction:column;gap:7px;}
+.badge-progress-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-secondary);}
+.badge-progress-item span:first-child{width:72px;flex-shrink:0;}
+.mini-bar{flex:1;height:6px;background:var(--gray-200);border-radius:999px;overflow:hidden;}
+.mini-bar div{height:100%;border-radius:999px;transition:width 0.5s;}
+.badge-apply-btn{padding:7px 16px;border-radius:var(--radius-sm);border:1px solid var(--primary-mid);background:white;color:var(--primary);font-size:12.5px;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:all 0.18s;}
+.badge-apply-btn:hover{background:var(--primary-light);}
+
+/* ── 심사 과정 ── */
+.review-steps{display:flex;flex-direction:column;gap:14px;}
+.review-step{display:flex;gap:13px;align-items:flex-start;}
+.review-step-num{width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.review-step-title{font-size:14.5px;font-weight:600;color:var(--text-primary);margin-bottom:3px;}
+.review-step-desc{font-size:13px;color:var(--text-secondary);line-height:1.55;}
+
+/* ── 닉네임 모달 ── */
+.nick-input{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius);padding:11px 15px;font-size:15px;font-family:var(--font-body);margin-top:8px;}
+.nick-input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(79,70,229,0.08);}
+
+/* ── 뱃지 개수 ── */
+.badge-count-bar{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.badge-count-pill{display:flex;align-items:center;gap:5px;background:var(--gray-50);border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:12.5px;color:var(--text-secondary);}
+.badge-count-pill .bcp-icon{font-size:14px;}
+.badge-count-pill .bcp-num{font-weight:700;color:var(--text-primary);}
+
+/* ── 안내 박스 (글쓰기 영역) ── */
+.write-box{border-radius:var(--radius);padding:1.2rem;margin-bottom:1rem;border:1px solid;}
+.write-box-hint{font-size:13px;font-weight:600;margin-bottom:8px;}
+
+@media(max-width:640px){
+  .header{padding:0 1rem;}
+  .nav-btn{padding:7px 9px;font-size:12px;}
+  .main{padding:1rem 0.85rem 2.5rem;}
+  .card{padding:1.3rem;}
+  .stat-grid{grid-template-columns:repeat(2,1fr)!important;}
+  .diag-options{flex-wrap:wrap;gap:4px;}
+  .diag-opt{flex-basis:calc(25% - 3px);padding:8px 1px;font-size:10.5px;}
+  .score-summary{grid-template-columns:repeat(2,1fr);}
+  .stage-badge-pill{display:none;}
+  .plateau-text-area{padding:1.5rem 1.5rem 0;}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <div>
+      <div class="logo-text">MAST</div>
+    </div>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showPage('matching',this)">🔗 멘토 매칭</button>
+    <button class="nav-btn" onclick="showPage('craftship',this)">🌿 장인성 육성</button>
+    <button class="nav-btn" onclick="showPage('community',this)">🏔️ 교사 마당</button>
+    <button class="nav-btn" onclick="showPage('profile',this)">👤 내 프로필</button>
+  </nav>
+</header>
+
+<div class="encourage-popup" id="encouragePopup">
+  <div class="encourage-emoji" id="encourageEmoji">🌱</div>
+  <div class="encourage-text" id="encourageText">잘 하고 있어요!</div>
+</div>
+
+<main class="main">
+
+<!-- ① 멘토 매칭 -->
+<div id="page-matching" class="page active">
+  <!-- 닉네임 안내 배너 -->
+  <div class="nickname-bar" id="matchNickBanner">
+    👤 <strong id="displayNick">나무늘보선생</strong> 님으로 활동 중<span class="nick-edit" onclick="openNickModal()">닉네임 변경</span>
+  </div>
+  <div class="card">
+    <p class="card-title">AI 멘토 매칭</p>
+    <p class="card-desc">지금 겪고 있는 상황을 선택하고 설명해주세요. 비슷한 경험을 가진 선배 교사를 연결해드려요.</p>
+    <div class="form-group">
+      <label class="form-label">과목</label>
+      <div class="tag-wrap">
+        <button class="tag" onclick="tog(this)">국어</button><button class="tag" onclick="tog(this)">수학</button><button class="tag" onclick="tog(this)">영어</button><button class="tag" onclick="tog(this)">과학</button><button class="tag" onclick="tog(this)">사회</button><button class="tag" onclick="tog(this)">체육</button><button class="tag" onclick="tog(this)">음악</button><button class="tag" onclick="tog(this)">미술</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">담당 학년</label>
+      <div class="tag-wrap">
+        <button class="tag" onclick="tog(this)">초등 저학년</button>
+        <button class="tag" onclick="tog(this)">초등 고학년</button>
+        <button class="tag on" onclick="tog(this)">중학교</button>
+        <button class="tag" onclick="tog(this)">고등학교</button>
+        <button class="tag" onclick="tog(this)">특수교육</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">고민 유형</label>
+      <div class="tag-wrap">
+        <button class="tag" onclick="tog(this)">수업 노하우</button>
+        <button class="tag on" onclick="tog(this)">학부모 민원</button>
+        <button class="tag" onclick="tog(this)">생활지도</button>
+        <button class="tag" onclick="tog(this)">학생 관계</button>
+        <button class="tag" onclick="tog(this)">번아웃</button>
+        <button class="tag" onclick="tog(this)">교직 의미</button>
+        <button class="tag" onclick="tog(this)">교권 침해</button>
+        <button class="tag" onclick="tog(this)">기타</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">상황을 자세히 알려주세요</label>
+      <textarea id="sit" placeholder="예: 학부모가 수업 방식에 불만을 제기하며 계속 민원을 넣고 있어요. '기타'를 선택하셨다면 여기에 자세히 적어주세요."></textarea>
+    </div>
+    <button class="btn-primary" id="matchBtn" onclick="doMatch()">✦ AI 멘토 매칭하기</button>
+  </div>
+
+  <div class="loading" id="loading">AI가 어울리는 멘토를 찾고 있어요<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></div>
+  <div class="ai-box" id="aiBox"><div class="ai-label">✦ AI 사전 분석</div><div id="aiText"></div></div>
+  <div class="mentor-list" id="mentorList">
+    <div class="mentor-header">✦ 회원님의 상황에 맞는 멘토를 찾았어요</div>
+    <div id="mentorCards"></div>
+  </div>
+</div>
+
+<!-- ② 장인성 육성 -->
+<div id="page-craftship" class="page">
+  <div class="inner-tabs">
+    <button class="inner-tab active" onclick="showInner('diag',this)">장인성 진단</button>
+    <button class="inner-tab" onclick="showInner('journal',this)">절정 경험 일지</button>
+    <button class="inner-tab" onclick="showInner('gallery',this)">매개물 갤러리</button>
+  </div>
+
+  <!-- 장인성 진단 -->
+  <div id="inner-diag">
+
+    <div class="card">
+      <p class="card-title">나의 장인적 일하기 자가진단</p>
+      <p class="card-desc">아래 24개 문항에 답하면서 교사로서 나의 모습을 돌아보세요. 각 문항에 1점(전혀 아니다)부터 7점(매우 그렇다)까지 솔직하게 답해주세요.</p>
+      <div id="diagQuestions"></div>
+      <div class="score-summary" id="scoreSummary" style="display:none;"></div>
+      <div class="radar-wrap" id="radarWrap" style="display:none;"><canvas id="radarChart"></canvas></div>
+      <div id="diagFeedback" style="display:none;margin-bottom:1rem;"></div>
+      <button class="btn-primary" id="diagBtn" onclick="calcDiag()">진단 결과 확인하기</button>
+    </div>
+  </div>
+
+  <!-- 절정 경험 일지 -->
+  <div id="inner-journal" style="display:none;">
+    <div class="card">
+      <p class="card-title">절정 경험 일지</p>
+      <p class="card-desc">오늘 수업에서 가장 보람 있었던 순간을 기록해보세요. 작은 성취의 순간들이 모여 교사로서의 성장 동력이 됩니다.</p>
+      <div class="form-group">
+        <label class="form-label">오늘의 절정 경험</label>
+        <textarea id="journalInput" placeholder="예: 평소 말이 없던 학생이 오늘 처음으로 손을 들고 발표했다. 그 눈빛이 정말 빛났다."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">그때 느낀 감정</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="emotionTags">
+          <button class="emotion-card-btn" onclick="togEmotionCard(this)"><span class="emotion-card-icon">😊</span><span class="emotion-card-label">기쁨·보람</span><span class="emotion-card-sub">성취 후 자연스럽게 올라오는 긍정감</span></button>
+          <button class="emotion-card-btn" onclick="togEmotionCard(this)"><span class="emotion-card-icon">💡</span><span class="emotion-card-label">흥미·설렘</span><span class="emotion-card-sub">새로운 것을 탐구하려는 마음</span></button>
+          <button class="emotion-card-btn" onclick="togEmotionCard(this)"><span class="emotion-card-icon">🌿</span><span class="emotion-card-label">만족·평온</span><span class="emotion-card-sub">현재를 음미하고 받아들이는 감각</span></button>
+          <button class="emotion-card-btn" onclick="togEmotionCard(this)"><span class="emotion-card-icon">❤️</span><span class="emotion-card-label">연결·사랑</span><span class="emotion-card-sub">학생·동료와의 따뜻한 유대감</span></button>
+        </div>
+      </div>
+      <button class="btn-sm" onclick="addJournal()">기록하기</button>
+    </div>
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title-sm">나의 절정 경험 모음</span>
+        <span class="section-badge" id="journalCount">3개</span>
+      </div>
+      <div id="journalList"></div>
+    </div>
+  </div>
+
+  <!-- 매개물 갤러리 -->
+  <div id="inner-gallery" style="display:none;">
+    <div class="card">
+      <p class="card-title">매개물 갤러리</p>
+      <p class="card-desc">수업 자료, 수업 실험 기록, 상담 기록 등 나만의 매개물을 기록하고, 선배 교사의 노하우도 배워보세요.</p>
+      <div style="display:flex;gap:8px;">
+        <button class="gallery-tab-btn active" onclick="switchGalleryTab('my',this)">나의 기록 공간</button>
+        <button class="gallery-tab-btn" onclick="switchGalleryTab('shared',this)">공유 매개물</button>
+      </div>
+    </div>
+
+    <!-- 나의 기록 공간 -->
+    <div id="gtab-my">
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title-sm">나만의 기록 공간</span>
+          <span class="section-badge" id="myMedCount">4개</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-tertiary);margin-bottom:1rem;">나만 볼 수 있는 공간이에요. 수업 자료, 수업 실험 기록, 상담 기록 등을 자유롭게 남겨보세요.</p>
+        <div class="mediator-grid" id="myMediators"></div>
+      </div>
+      <div class="card">
+        <p class="section-title-sm" style="margin-bottom:1rem;">새 기록 추가</p>
+        <div class="form-group">
+          <label class="form-label">종류 선택</label>
+          <div class="tag-wrap" id="medIconTags">
+            <button class="tag on" onclick="selectMedIcon(this,'📝')">📝 수업자료</button>
+            <button class="tag" onclick="selectMedIcon(this,'🔬')">🔬 수업실험</button>
+            <button class="tag" onclick="selectMedIcon(this,'💬')">💬 상담기록</button>
+            <button class="tag" onclick="selectMedIcon(this,'🗂️')">🗂️ 학급운영</button>
+            <button class="tag" onclick="selectMedIcon(this,'🎯')">🎯 수업설계</button>
+          </div>
+        </div>
+        <div id="experimentForm" style="display:none;margin-bottom:1rem;">
+          <div style="background:var(--gray-50);border-radius:var(--radius);padding:1rem;display:flex;flex-direction:column;gap:10px;border:1px solid var(--border);">
+            <p style="font-size:12.5px;color:var(--primary);font-weight:600;">📌 수업 실험 기록 — 시도 → 반응 → 수정</p>
+            <textarea id="exp1" style="min-height:60px;" placeholder="① 오늘의 수업 실험: 무엇을 새롭게 시도했나요?"></textarea>
+            <textarea id="exp2" style="min-height:60px;" placeholder="② 학생 반응: 어떻게 반응했나요?"></textarea>
+            <textarea id="exp3" style="min-height:60px;" placeholder="③ 성찰 및 수정: 다음엔 어떻게 바꿔볼까요?"></textarea>
+          </div>
+        </div>
+        <div class="form-group" id="normalMedForm">
+          <label class="form-label">제목</label>
+          <input type="text" id="newMedName" placeholder="예: 모둠 활동 역할 카드"/>
+          <label class="form-label" style="margin-top:10px;">내용</label>
+          <textarea id="newMedDesc" style="min-height:60px;" placeholder="어떤 내용인지 간단히 설명해주세요"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">공개 여부</label>
+          <div class="tag-wrap">
+            <button class="tag on" id="privBtn" onclick="setPrivacy('private',this)">🔒 나만 보기</button>
+            <button class="tag" id="pubBtn" onclick="setPrivacy('public',this)">🌐 공유하기</button>
+          </div>
+        </div>
+        <button class="btn-sm" onclick="addMyMed()">추가하기</button>
+      </div>
+    </div>
+
+    <!-- 공유 매개물 -->
+    <div id="gtab-shared" style="display:none;">
+      <!-- 닉네임 안내 -->
+      <div class="nickname-bar" style="margin-bottom:0.75rem;">
+        👤 <strong id="sharedNickDisplay">나무늘보선생</strong> 님으로 활동 중<span class="nick-edit" onclick="openNickModal()">닉네임 변경</span>
+      </div>
+      <!-- 검색 + 해시태그 -->
+      <div class="card" style="margin-bottom:0.75rem;">
+        <div class="search-bar">
+          <input type="text" id="sharedMedSearch" placeholder="매개물 검색... 예: 학부모, 수업설계"/>
+          <button onclick="filterSharedMeds()">검색</button>
+        </div>
+        <div>
+          <span style="font-size:12px;color:var(--text-tertiary);margin-right:6px;">추천 태그:</span>
+          <span class="hashtag" onclick="quickSharedSearch('#학부모소통')">#학부모소통</span>
+          <span class="hashtag" onclick="quickSharedSearch('#수업노하우')">#수업노하우</span>
+          <span class="hashtag" onclick="quickSharedSearch('#생활기록부')">#생활기록부</span>
+          <span class="hashtag" onclick="quickSharedSearch('#프로젝트수업')">#프로젝트수업</span>
+          <span class="hashtag" onclick="quickSharedSearch('#성찰루틴')">#성찰루틴</span>
+        </div>
+      </div>
+      <div id="sharedMedList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ③ 교사 마당 -->
+<div id="page-community" class="page">
+  <div class="plateau-hero">
+    <div class="plateau-text-area">
+      <p class="plateau-title">🏔️ 교사 마당</p>
+      <p class="plateau-sub">경험을 나누고 고민을 함께 풀어가는 교사들의 공간</p>
+      <div class="plateau-stats">
+        <div class="plateau-stat"><span>34</span>명의 경력·장인 교사</div>
+        <div class="plateau-stat"><span>128</span>개의 이야기</div>
+      </div>
+    </div>
+    <div class="plateau-svg-wrap">
+      <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+        <rect width="680" height="220" fill="#0f1628"/>
+        <circle cx="60" cy="22" r="1" fill="white" opacity="0.5"/><circle cx="140" cy="14" r="1.3" fill="white" opacity="0.7"/>
+        <circle cx="240" cy="28" r="0.9" fill="white" opacity="0.4"/><circle cx="360" cy="10" r="1.1" fill="white" opacity="0.6"/>
+        <circle cx="460" cy="20" r="1" fill="white" opacity="0.5"/><circle cx="560" cy="8" r="1.4" fill="white" opacity="0.7"/>
+        <circle cx="620" cy="32" r="0.8" fill="white" opacity="0.4"/><circle cx="90" cy="48" r="0.9" fill="white" opacity="0.35"/>
+        <circle cx="500" cy="38" r="1" fill="white" opacity="0.4"/><circle cx="310" cy="44" r="0.8" fill="white" opacity="0.35"/>
+        <circle cx="610" cy="55" r="18" fill="#d4dff0" opacity="0.18"/>
+        <circle cx="618" cy="50" r="16" fill="#0f1628"/>
+        <polygon points="0,190 100,80 200,190" fill="#1e2d5a" opacity="0.9"/>
+        <polygon points="480,190 590,65 680,190" fill="#1e2d5a" opacity="0.9"/>
+        <polygon points="100,80 84,114 116,114" fill="#c8d8f0" opacity="0.25"/>
+        <polygon points="590,65 573,102 607,102" fill="#c8d8f0" opacity="0.25"/>
+        <polygon points="40,205 170,98 300,205" fill="#243566"/>
+        <polygon points="380,205 520,90 660,205" fill="#243566"/>
+        <polygon points="170,98 150,136 190,136" fill="#c8d8f0" opacity="0.3"/>
+        <polygon points="520,90 500,130 540,130" fill="#c8d8f0" opacity="0.3"/>
+        <path d="M160,183 Q200,165 260,161 L420,161 Q480,165 520,183 L540,218 L140,218 Z" fill="#2d4080"/>
+        <path d="M140,218 L540,218 L560,220 L120,220 Z" fill="#1e2d5a"/>
+        <path d="M160,183 Q200,165 260,161 L420,161 Q480,165 520,183" fill="none" stroke="white" stroke-width="0.6" opacity="0.15"/>
+        <!-- 사람들 -->
+        <ellipse cx="235" cy="147" rx="11" ry="14" fill="#93C5FD"/>
+        <circle cx="235" cy="129" r="10" fill="#f0c9a0"/>
+        <path d="M225,127 Q235,119 245,127" fill="#5a3e28"/>
+        <line x1="224" y1="143" x2="210" y2="149" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+        <line x1="246" y1="143" x2="256" y2="137" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+        <line x1="230" y1="160" x2="228" y2="171" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+        <line x1="240" y1="160" x2="242" y2="171" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="350" cy="142" rx="13" ry="16" fill="#6366F1"/>
+        <circle cx="350" cy="122" r="12" fill="#f5c5a3"/>
+        <path d="M338,120 Q350,111 362,120" fill="#2a1a0a"/>
+        <polygon points="338,111 341,104 345,109 350,102 355,109 359,104 362,111 338,111" fill="#F59E0B"/>
+        <line x1="337" y1="137" x2="320" y2="123" stroke="#6366F1" stroke-width="6" stroke-linecap="round"/>
+        <line x1="363" y1="137" x2="380" y2="123" stroke="#6366F1" stroke-width="6" stroke-linecap="round"/>
+        <line x1="344" y1="157" x2="341" y2="169" stroke="#4F46E5" stroke-width="6" stroke-linecap="round"/>
+        <line x1="356" y1="157" x2="359" y2="169" stroke="#4F46E5" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="465" cy="147" rx="11" ry="14" fill="#93C5FD"/>
+        <circle cx="465" cy="129" r="10" fill="#fad5b5"/>
+        <path d="M455,127 Q465,119 475,127" fill="#3a2a1a"/>
+        <line x1="454" y1="143" x2="440" y2="135" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+        <line x1="476" y1="143" x2="490" y2="135" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+        <line x1="460" y1="160" x2="458" y2="171" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+        <line x1="470" y1="160" x2="472" y2="171" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 닉네임 안내 -->
+  <div class="nickname-bar">
+    👤 <strong id="communityNickDisplay">나무늘보선생</strong> 님으로 활동 중<span class="nick-edit" onclick="openNickModal()">닉네임 변경</span>
+  </div>
+
+  <!-- 통합 검색 -->
+  <div class="card">
+    <div class="search-bar">
+      <input type="text" id="unifiedSearch" placeholder="교사 마당 글 검색 예: #학부모민원 #번아웃">
+      <button onclick="doUnifiedSearch()">검색</button>
+    </div>
+    <div>
+      <span style="font-size:12px;color:var(--text-tertiary);margin-right:6px;">추천 태그:</span>
+      <span class="hashtag" onclick="quickUnifiedSearch('#학부모민원')">#학부모민원</span>
+      <span class="hashtag" onclick="quickUnifiedSearch('#수업거부')">#수업거부</span>
+      <span class="hashtag" onclick="quickUnifiedSearch('#번아웃극복')">#번아웃극복</span>
+      <span class="hashtag" onclick="quickUnifiedSearch('#생활지도')">#생활지도</span>
+      <span class="hashtag" onclick="quickUnifiedSearch('#수업노하우')">#수업노하우</span>
+    </div>
+    <div id="unifiedResults"></div>
+  </div>
+
+  <!-- 메인 탭 2개 -->
+  <div class="card">
+    <div style="display:flex;gap:8px;margin-bottom:1.25rem;">
+      <button class="community-main-tab active" onclick="switchCommunityTab('masters',this)">
+        🏔️ 장인의 서재
+        <span style="font-size:12px;display:block;opacity:0.85;margin-top:3px;font-weight:400;">경력·장인 교사 전용 — 자료·정보 나눔</span>
+      </button>
+      <button class="community-main-tab" onclick="switchCommunityTab('growth',this)">
+        🌱 초보 교사 마당
+        <span style="font-size:12px;display:block;opacity:0.85;margin-top:3px;font-weight:400;">새싹·성장·숙련 교사 — 고민 나눔</span>
+      </button>
+    </div>
+
+    <!-- 장인의 서재 -->
+    <div id="ctab-masters">
+      <div class="community-tabs">
+        <button class="tag on" onclick="tabFilter(this,'all','masters')">전체</button>
+        <button class="tag" onclick="tabFilter(this,'study','masters')">논문 스터디</button>
+        <button class="tag" onclick="tabFilter(this,'case','masters')">수업 사례</button>
+        <button class="tag" onclick="tabFilter(this,'discuss','masters')">철학 토론</button>
+        <button class="tag" onclick="tabFilter(this,'law','masters')">교권 정보</button>
+        <button class="tag" onclick="tabFilter(this,'resource','masters')">자료 나눔</button>
+      </div>
+      <!-- 장인의 서재: 글쓰기 (경력/장인만) -->
+      <div class="write-box" style="background:var(--primary-light);border-color:var(--primary-mid);">
+        <p class="write-box-hint" style="color:var(--primary);">🏔️ 경력·장인 교사 전용 게시판 — 자료와 정보를 나눠주세요</p>
+        <textarea id="masterPostInput" style="min-height:72px;" placeholder="자료, 수업 사례, 교권 정보, 논문 스터디 등 후배 교사들에게 도움이 될 내용을 공유해주세요."></textarea>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+          <button class="tag on" id="mtype-study" onclick="selectMasterType('study',this)">📚 논문 스터디</button>
+          <button class="tag" id="mtype-case" onclick="selectMasterType('case',this)">🎓 수업 사례</button>
+          <button class="tag" id="mtype-discuss" onclick="selectMasterType('discuss',this)">💬 철학 토론</button>
+          <button class="tag" id="mtype-law" onclick="selectMasterType('law',this)">⚖️ 교권 정보</button>
+          <button class="tag" id="mtype-resource" onclick="selectMasterType('resource',this)">📎 자료 나눔</button>
+        </div>
+        <!-- 첨부파일 -->
+        <input type="file" id="masterFileInput" style="display:none;" onchange="onMasterFileSelect(event)"/>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button class="btn-outline" style="padding:7px 14px;font-size:12.5px;" onclick="document.getElementById('masterFileInput').click()">📎 파일 첨부</button>
+          <span id="masterFileChip" style="display:none;align-items:center;gap:6px;background:white;border:1px solid var(--border-strong);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--text-secondary);">
+            <span id="masterFileChipName"></span>
+            <span style="cursor:pointer;color:var(--text-tertiary);font-weight:700;" onclick="clearMasterFile()">✕</span>
+          </span>
+        </div>
+        <button class="btn-sm" style="margin-top:10px;" onclick="addMasterPost()">올리기</button>
+      </div>
+      <div id="posts-masters"></div>
+    </div>
+
+    <!-- 초보 교사 마당 -->
+    <div id="ctab-growth" style="display:none;">
+      <div class="community-tabs">
+        <button class="tag on" onclick="tabFilter(this,'all','growth')">전체</button>
+        <button class="tag" onclick="tabFilter(this,'worry','growth')">고민 나눔</button>
+        <button class="tag" onclick="tabFilter(this,'question','growth')">질문 있어요</button>
+        <button class="tag" onclick="tabFilter(this,'share','growth')">작은 성공</button>
+      </div>
+      <!-- 초보 교사 글쓰기 -->
+      <div class="write-box" style="background:var(--green-light);border-color:#BBF7D0;">
+        <p class="write-box-hint" style="color:var(--green);">🌱 고민을 편하게 털어놓으세요 — 선배 선생님들이 답해줄 거예요</p>
+        <textarea id="growthPostInput" style="min-height:72px;" placeholder="예: 학부모 민원에 어떻게 대응해야 할지 모르겠어요. 산만한 학생 지도 방법을 알고 싶어요."></textarea>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+          <button class="tag on" id="gtype-worry" onclick="selectGrowthType('worry',this)">💭 고민 나눔</button>
+          <button class="tag" id="gtype-question" onclick="selectGrowthType('question',this)">❓ 질문 있어요</button>
+          <button class="tag" id="gtype-share" onclick="selectGrowthType('share',this)">✨ 작은 성공</button>
+        </div>
+        <button class="btn-sm" style="margin-top:10px;" onclick="addGrowthPost()">올리기</button>
+      </div>
+      <div id="posts-growth"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ④ 내 프로필 -->
+<div id="page-profile" class="page">
+
+    <div class="stage-banner" id="stageBanner">
+      <div class="stage-top">
+        <div class="stage-icon" id="stageIcon">🌱</div>
+        <div style="flex:1;">
+          <div class="stage-label">나의 성장 단계</div>
+          <div class="stage-name" id="stageName">새싹 교사</div>
+          <div class="stage-desc" id="stageDesc">장인의 여정을 시작하고 있어요. 활동을 쌓아가며 다음 단계로 나아가요.</div>
+        </div>
+        <div class="stage-badge-pill" id="stagePill">1단계</div>
+      </div>
+      <!-- 산길 SVG — 왼쪽 아래에서 오른쪽 위로 -->
+      <svg id="stageSvg" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" class="stage-svg-wrap">
+        <defs>
+          <linearGradient id="skyG2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#07102a"/>
+            <stop offset="100%" stop-color="#172254"/>
+          </linearGradient>
+          <linearGradient id="pathDoneG" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#34D399"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </linearGradient>
+          <filter id="glow2" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glowGold" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- 하늘 배경 -->
+        <rect width="700" height="220" fill="url(#skyG2)"/>
+
+        <!-- 별들 -->
+        <circle cx="50"  cy="18" r="1.8" fill="white" opacity="0.75"/>
+        <circle cx="130" cy="10" r="1.4" fill="white" opacity="0.55"/>
+        <circle cx="220" cy="22" r="2.0" fill="white" opacity="0.8"/>
+        <circle cx="320" cy="8"  r="1.5" fill="white" opacity="0.65"/>
+        <circle cx="430" cy="15" r="1.8" fill="white" opacity="0.7"/>
+        <circle cx="540" cy="7"  r="1.6" fill="white" opacity="0.55"/>
+        <circle cx="640" cy="20" r="1.9" fill="white" opacity="0.8"/>
+        <circle cx="675" cy="38" r="1.2" fill="white" opacity="0.45"/>
+        <circle cx="80"  cy="42" r="1.3" fill="white" opacity="0.4"/>
+        <circle cx="360" cy="12" r="1.2" fill="white" opacity="0.6"/>
+        <circle cx="480" cy="30" r="1.1" fill="white" opacity="0.5"/>
+        <circle cx="170" cy="38" r="1.0" fill="white" opacity="0.35"/>
+        <circle cx="590" cy="36" r="1.0" fill="white" opacity="0.4"/>
+
+        <!-- 산 배경 레이어 1 (가장 뒤, 연하게) -->
+        <polygon points="0,185 80,100 160,185"   fill="#121e48" opacity="0.9"/>
+        <polygon points="100,185 200,85 300,185"  fill="#131f4a" opacity="0.9"/>
+        <polygon points="250,185 370,70 490,185"  fill="#141f4c" opacity="0.9"/>
+        <polygon points="420,185 550,55 680,185"  fill="#131e4a" opacity="0.9"/>
+        <polygon points="560,185 660,80 700,185"  fill="#121d48" opacity="0.9"/>
+        <!-- 뒷산 눈 -->
+        <polygon points="80,100  65,132 95,132"  fill="white" opacity="0.15"/>
+        <polygon points="200,85 183,120 217,120" fill="white" opacity="0.15"/>
+        <polygon points="370,70 352,108 388,108" fill="white" opacity="0.15"/>
+        <polygon points="550,55 531,96 569,96"   fill="white" opacity="0.15"/>
+        <polygon points="660,80 644,112 676,112" fill="white" opacity="0.15"/>
+
+        <!-- 지면 (맨 아래 띠) -->
+        <rect x="0" y="200" width="700" height="35" fill="#0e1a40"/>
+
+        <!-- ── 등산로 전체 (회색 배경) ── -->
+        <path d="M55,185 C90,173 130,161 185,152 C240,143 285,133 330,119 C375,105 430,93 490,85 C545,75 595,63 650,52"
+              fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="8"
+              stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 완료 구간 (JS 업데이트, 기본 1단계만) -->
+        <path id="pathDone"
+              d="M55,195 C55,195 55,195 55,195"
+              fill="none" stroke="url(#pathDoneG)" stroke-width="8"
+              stroke-linecap="round" opacity="0.95"/>
+
+        <!-- ── 단계 마커 ── -->
+
+        <!-- ① 새싹 — 왼쪽 맨 아래 -->
+        <g id="sm1">
+          <circle cx="55" cy="185" r="22" fill="#15803D" stroke="white" stroke-width="3"/>
+          <text x="55" y="181" text-anchor="middle" font-size="15">🌱</text>
+          <text x="55" y="194" text-anchor="middle" font-size="12" fill="white" font-weight="700">새싹</text>
+        </g>
+
+        <!-- ② 성장 -->
+        <g id="sm2">
+          <circle cx="185" cy="152" r="22" fill="#0369A1" stroke="white" stroke-width="3"/>
+          <text x="185" y="148" text-anchor="middle" font-size="15">📗</text>
+          <text x="185" y="161" text-anchor="middle" font-size="12" fill="white" font-weight="700">성장</text>
+        </g>
+
+        <!-- ③ 숙련 -->
+        <g id="sm3">
+          <circle cx="330" cy="119" r="22" fill="#6D28D9" stroke="white" stroke-width="3"/>
+          <text x="330" y="115" text-anchor="middle" font-size="15">🔥</text>
+          <text x="330" y="128" text-anchor="middle" font-size="12" fill="white" font-weight="700">숙련</text>
+        </g>
+
+        <!-- ④ 경력 — 5단계와 충분히 이격 -->
+        <g id="sm4">
+          <circle cx="490" cy="85" r="22" fill="#3730A3" stroke="white" stroke-width="3"/>
+          <text x="490" y="81" text-anchor="middle" font-size="15">🎖️</text>
+          <text x="490" y="94" text-anchor="middle" font-size="12" fill="white" font-weight="700">경력</text>
+        </g>
+
+        <!-- ⑤ 장인(고원) — 오른쪽 상단 끝 -->
+        <g id="sm5" filter="url(#glowGold)">
+          <circle cx="650" cy="52" r="25" fill="#92400E" stroke="#F59E0B" stroke-width="4"/>
+          <text x="650" y="47" text-anchor="middle" font-size="16">👑</text>
+          <text x="650" y="62" text-anchor="middle" font-size="12" fill="#FDE68A" font-weight="700">장인</text>
+        </g>
+
+        <!-- ── 내 위치 마커 (크고 선명) ── -->
+        <g id="myMarker" transform="translate(55,185)">
+          <circle r="26" fill="rgba(96,165,250,0.18)" filter="url(#glow2)"/>
+          <circle r="21" fill="white" stroke="#2563EB" stroke-width="3.5"/>
+          <text id="myMarkerEmoji" text-anchor="middle" dominant-baseline="central" font-size="20">🌱</text>
+        </g>
+
+        <!-- "나의 위치" 말풍선 -->
+        <g id="myLabel" transform="translate(55,157)">
+          <rect x="-28" y="-13" width="56" height="20" rx="10" fill="#2563EB"/>
+          <polygon points="-4,7 4,7 0,13" fill="#2563EB"/>
+          <text text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="white" font-weight="700">나의 위치</text>
+        </g>
+      </svg>
+    </div>
+
+
+  <div class="card">
+    <div class="profile-header">
+      <div class="profile-avatar">나</div>
+      <div style="flex:1;">
+        <div style="font-size:19px;font-weight:600;color:var(--text-primary);">선생님</div>
+        <div style="font-size:13.5px;color:var(--text-tertiary);margin-top:4px;">경력 3년 · 중학교 · 국어</div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="my-badge badge-sprout">🌱 새싹 교사</span>
+          <button class="btn-outline" style="padding:5px 13px;font-size:12.5px;" onclick="openNickModal()">닉네임: <span id="profileNickDisplay">나무늘보선생</span> ✏️</button>
+        </div>
+        <!-- 뱃지 개수 표시 -->
+        <div class="badge-count-bar">
+          <div class="badge-count-pill"><span class="bcp-icon">🌟</span><span>획득 뱃지</span><span class="bcp-num" id="badgeAcquiredCount">1</span>개</div>
+          <div class="badge-count-pill"><span class="bcp-icon">⏳</span><span>진행 중</span><span class="bcp-num">1</span>개</div>
+          <div class="badge-count-pill"><span class="bcp-icon">🔒</span><span>잠김</span><span class="bcp-num">3</span>개</div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-grid" style="grid-template-columns:repeat(5,1fr);">
+      <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">연결된 멘토</div></div>
+      <div class="stat-card"><div class="stat-num" id="journalStat">3</div><div class="stat-label">절정 경험</div></div>
+      <div class="stat-card"><div class="stat-num" id="expStat">2</div><div class="stat-label">수업 실험</div></div>
+      <div class="stat-card"><div class="stat-num" id="diagStat">-</div><div class="stat-label">자가진단 (7점)</div></div>
+      <div class="stat-card" style="background:var(--accent-light);border-color:#FDE68A;">
+        <div class="stat-num" style="color:var(--accent);"><span class="credit-display">0</span></div>
+        <div class="stat-label">⭐ 크레딧</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">나의 장인성 선언</label>
+      <textarea style="min-height:110px;">모든 학생이 배움의 주체가 될 수 있다고 믿으며, 그 가능성을 발견하는 순간을 함께하는 교사가 되고 싶다.</textarea>
+    </div>
+    <button class="btn-primary" onclick="showToast('장인성 선언문이 저장됐어요 ✓')">선언문 저장하기</button>
+  </div>
+
+  <!-- 뱃지 로드맵 -->
+  <div class="card">
+    <p class="card-title" style="margin-bottom:0.4rem;">장인 교사 성장 로드맵</p>
+    <p class="card-desc">5단계 성장 과정을 통해 장인 교사로 성장해요. 상위 2단계(경력·장인)가 '장인의 서재' 게시 권한을 가져요.</p>
+    <div class="badge-road">
+
+      <!-- 1단계: 새싹 -->
+      <div class="badge-step achieved">
+        <div class="badge-icon-wrap" style="background:var(--green-light);">🌱</div>
+        <div class="badge-step-content">
+          <div class="badge-step-header">
+            <span class="badge-step-name">새싹 교사</span>
+            <span class="badge-achieved-label">취득 완료</span>
+          </div>
+          <div class="badge-step-desc">가입 + 프로필 완성 + 매개물 1개 등록</div>
+          <div class="badge-theory">교사의 길에 첫발을 내딛는 단계</div>
+        </div>
+      </div>
+      <div class="badge-connector"></div>
+
+      <!-- 2단계: 성장 -->
+      <div class="badge-step in-progress">
+        <div class="badge-icon-wrap" style="background:var(--sky-light);">📗</div>
+        <div class="badge-step-content">
+          <div class="badge-step-header">
+            <span class="badge-step-name">성장 교사</span>
+            <span class="badge-progress-label">진행 중</span>
+          </div>
+          <div class="badge-step-desc">초보 마당 글 3회 이상 + 받은 반응 5개 이상</div>
+          <div class="badge-theory">동료들과 교류하며 배움을 넓히는 단계</div>
+          <div class="badge-progress-bar-wrap">
+            <div class="badge-progress-items">
+              <div class="badge-progress-item">
+                <span>마당 글</span>
+                <div class="mini-bar"><div style="width:33%;background:var(--sky);"></div></div>
+                <span style="font-size:11px;color:var(--text-tertiary);">1/3</span>
+              </div>
+              <div class="badge-progress-item">
+                <span>받은 반응</span>
+                <div class="mini-bar"><div style="width:0%;background:var(--sky);"></div></div>
+                <span style="font-size:11px;color:var(--text-tertiary);">0/5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="badge-connector"></div>
+
+      <!-- 3단계: 숙련 -->
+      <div class="badge-step locked">
+        <div class="badge-icon-wrap" style="background:#FCE4EC;">🔥</div>
+        <div class="badge-step-content">
+          <div class="badge-step-header">
+            <span class="badge-step-name">숙련 교사</span>
+            <span class="badge-locked-label">잠김</span>
+          </div>
+          <div class="badge-step-desc">멘토링 2회 + 공유 매개물 2개 + 받은 반응 20개</div>
+          <div class="badge-theory">전문성을 쌓고 깊이 있게 파고드는 단계</div>
+        </div>
+      </div>
+      <div class="badge-connector"></div>
+
+      <!-- 4단계: 경력 -->
+      <div class="badge-step locked">
+        <div class="badge-icon-wrap" style="background:var(--primary-light);">🎖️</div>
+        <div class="badge-step-content">
+          <div class="badge-step-header">
+            <span class="badge-step-name">경력 교사</span>
+            <span class="badge-locked-label">잠김</span>
+          </div>
+          <div class="badge-step-desc">멘토링 5회 + 공유 매개물 5개 + 받은 반응 50개</div>
+          <div class="badge-theory">후배에게 노하우를 나누기 시작하는 단계</div>
+        </div>
+      </div>
+      <div class="badge-connector"></div>
+
+      <!-- 5단계: 장인(고원) -->
+      <div class="badge-step locked">
+        <div class="badge-icon-wrap" style="background:#FEF9C3;">👑</div>
+        <div class="badge-step-content">
+          <div class="badge-step-header">
+            <span class="badge-step-name">장인 교사 (고원)</span>
+            <span class="badge-locked-label">잠김</span>
+            <span style="font-size:11px;background:#EEF2FF;color:#4F46E5;padding:2px 9px;border-radius:999px;font-weight:600;">교사 마당 전용 접근 ✓</span>
+          </div>
+          <div class="badge-step-desc">경력 10년 이상 + 심사 신청 + 장인 교사 2명 추천</div>
+          <div class="badge-theory">후배를 이끌며 세대를 잇는 단계</div>
+          <div style="margin-top:8px;">
+            <button class="badge-apply-btn" onclick="showToast('경력 10년 이상 조건을 먼저 충족해야 해요')">심사 신청하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 장인 교사 심사 안내 -->
+  <div class="card" style="border:2px solid var(--primary-mid);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.75rem;">
+      <span style="font-size:22px;">🏔️</span>
+      <p class="card-title" style="margin:0;">장인 교사 심사 과정</p>
+    </div>
+    <p class="card-desc">혼합형 선정 방식 — 정량 조건 충족 후 정성 심사로 최종 확정해요.</p>
+    <div class="review-steps">
+      <div class="review-step">
+        <div class="review-step-num">1</div>
+        <div><div class="review-step-title">자격 요건 확인 (정량)</div><div class="review-step-desc">경력 10년 이상 · 공유 매개물 2개 이상 · 누적 반응 20개 이상</div></div>
+      </div>
+      <div class="review-step">
+        <div class="review-step-num">2</div>
+        <div><div class="review-step-title">장인성 자기소개서 제출 (정성)</div><div class="review-step-desc">나의 교육 철학 · 대표 매개물 소개 · 고원에서 하고 싶은 활동</div></div>
+      </div>
+      <div class="review-step">
+        <div class="review-step-num">3</div>
+        <div><div class="review-step-title">기존 장인 교사 2명 추천서</div><div class="review-step-desc">멘토링 경험이 있는 장인 교사의 동료 검토</div></div>
+      </div>
+      <div class="review-step">
+        <div class="review-step-num">4</div>
+        <div><div class="review-step-title">뱃지 부여 및 장인의 서재 입장</div><div class="review-step-desc">심사 통과 시 👑 장인 교사 뱃지 + 장인의 서재 게시 권한 부여</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- 모달 -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <p class="modal-title" id="modalTitle"></p>
+    <p class="modal-body" id="modalBody"></p>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">취소</button>
+      <button class="btn-modal-ok" onclick="confirmConnect()">요청 보내기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 닉네임 모달 -->
+<div class="modal-bg" id="nickModal">
+  <div class="modal">
+    <p class="modal-title">닉네임 설정</p>
+    <p class="modal-body">공유 공간(공유 매개물, 교사 마당, 멘토 매칭)에서 사용할 닉네임을 설정해요. 실명 대신 표시돼서 익명성이 보장돼요.</p>
+    <input class="nick-input" type="text" id="nickInput" placeholder="예: 나무늘보선생, 별빛교사123"/>
+    <div class="modal-footer" style="margin-top:1rem;">
+      <button class="btn-secondary" onclick="closeNickModal()">취소</button>
+      <button class="btn-modal-ok" onclick="saveNick()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="credit-toast" id="creditToast"></div>
+
+<script>
+// ── 닉네임 ──
+let userNick = '나무늘보선생';
+
+function openNickModal() {
+  document.getElementById('nickInput').value = userNick;
+  document.getElementById('nickModal').classList.add('show');
+}
+function closeNickModal() { document.getElementById('nickModal').classList.remove('show'); }
+function saveNick() {
+  const val = document.getElementById('nickInput').value.trim();
+  if (!val) { showToast('닉네임을 입력해주세요'); return; }
+  userNick = val;
+  document.querySelectorAll('#displayNick,#sharedNickDisplay,#communityNickDisplay,#profileNickDisplay').forEach(el => el.textContent = val);
+  closeNickModal();
+  showToast('닉네임이 변경됐어요: ' + val);
+}
+
+// ── 유틸 ──
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'community') { renderPostsTo('all','masters'); renderPostsTo('all','growth'); }
+  if (name === 'craftship') { initDiag(); renderGallery(); renderJournals(); }
+  if (name === 'profile') { updateStageMarker(myStageIdx); }
+}
+function showInner(name, btn) {
+  document.querySelectorAll('#page-craftship > div[id^="inner-"]').forEach(d => d.style.display = 'none');
+  document.querySelectorAll('.inner-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('inner-' + name).style.display = 'block';
+  btn.classList.add('active');
+}
+function tog(el) { el.classList.toggle('on'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function showEncourage(emoji, text) {
+  const p = document.getElementById('encouragePopup');
+  document.getElementById('encourageEmoji').textContent = emoji;
+  document.getElementById('encourageText').textContent = text;
+  p.classList.add('show');
+  setTimeout(() => p.classList.remove('show'), 2800);
+}
+
+// ── 멘토 매칭 ──
+const mentors = [
+  { av:'김', avC:'av-blue', name:'김서연 선생님', meta:'국어 · 중학교 · 22년차', badges:[['학부모 민원','badge-blue'],['교권 대응','badge-teal']], score:94, reason:'중학교 국어 교사로 22년간 다양한 학부모 민원 상황을 경험하셨어요. 민원을 교육적 대화로 전환하는 노하우와 관리자와 협력하는 방법을 체계적으로 정리하신 분이에요.' },
+  { av:'박', avC:'av-teal', name:'박준혁 선생님', meta:'사회 · 중학교 · 17년차', badges:[['번아웃 극복','badge-teal'],['교직 의미','badge-amber']], score:87, reason:'번아웃을 두 번 경험하고 극복한 과정을 공개적으로 나눠오신 분이에요. 기능적 자활력 관점에서 일의 의미를 재발견한 실제 경험이 있어요.' },
+  { av:'이', avC:'av-indigo', name:'이지은 선생님', meta:'상담 · 중학교 · 14년차', badges:[['학생 관계','badge-blue'],['생활지도','badge-teal']], score:79, reason:'전문상담교사 자격을 추가로 취득하셔서 학생-교사-학부모 관계를 다각도로 바라보는 시각을 갖고 계세요.' }
+];
+const aiTexts = [
+  '학부모 민원 상황은 단순히 개인 능력의 문제가 아니라 교사-학부모-학교 사이의 구조적 소통 문제인 경우가 많아요. 먼저 민원 내용을 문서화해두시고, 학교 관리자와 공유하는 것이 중요해요.',
+  '수업 관련 고민은 경험 많은 멘토와 나누는 게 가장 효과적이에요. 같은 과목·학년을 가르치는 선배 교사의 매개물을 직접 살펴보면 큰 도움이 됩니다.',
+  '번아웃은 개인의 의지 문제가 아니에요. 지금 느끼는 소진감은 교사라는 직업의 구조적 특성에서 오는 경우가 많아요.'
+];
+let currentMentor = null;
+
+function doMatch() {
+  const btn = document.getElementById('matchBtn');
+  btn.disabled = true;
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('mentorList').classList.remove('show');
+  document.getElementById('aiBox').classList.remove('show');
+  setTimeout(() => {
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('aiText').textContent = aiTexts[Math.floor(Math.random()*aiTexts.length)];
+    document.getElementById('aiBox').classList.add('show');
+    document.getElementById('mentorCards').innerHTML = mentors.map(m => `
+      <div class="mentor-card">
+        <div class="avatar ${m.avC}">${m.av}</div>
+        <div class="mentor-body">
+          <div class="mentor-top"><span class="mentor-name">${m.name}</span><span class="match-score">매칭 ${m.score}%</span></div>
+          <div class="mentor-meta">${m.meta}</div>
+          <div class="badge-row">${m.badges.map(b=>`<span class="badge ${b[1]}">${b[0]}</span>`).join('')}</div>
+          <div class="mentor-reason"><div class="reason-label">추천 이유</div>${m.reason}</div>
+          <button class="btn-outline" onclick="openModal('${m.name}','${m.meta}')">연결 요청 보내기</button>
+        </div>
+      </div>`).join('');
+    document.getElementById('mentorList').classList.add('show');
+    btn.disabled = false;
+  }, 2200);
+}
+
+// ── 나의 성장 단계 (뱃지 로드맵 기반 — 활동·동료심사·기관 인증으로 결정됨) ──
+// 0:새싹 1:성장 2:숙련 3:경력 4:장인(고원)
+let myStageIdx = 0; // 현재: 새싹 교사 (달성) / 성장 교사 (진행 중)
+
+const stageInfo = [
+  { icon:'🌱', name:'새싹 교사',       desc:'장인의 여정을 시작하고 있어요. 활동을 쌓아가며 다음 단계로 나아가요.', pill:'1단계' },
+  { icon:'📗', name:'성장 교사',       desc:'배움의 터전을 넓혀가고 있어요. 동료와의 교류가 큰 힘이 돼요.',         pill:'2단계' },
+  { icon:'🔥', name:'숙련 교사',       desc:'전문성이 쌓이고 있어요. 가르치는 일에서 깊은 보람을 느끼고 있군요.',    pill:'3단계' },
+  { icon:'🎖️', name:'경력 교사',       desc:'오랜 경험이 쌓인 교사예요. 후배들에게 길을 밝혀주는 역할을 해주세요.',  pill:'4단계' },
+  { icon:'👑', name:'장인 교사 (고원)', desc:'고원에 오른 장인이에요. 교육의 등불로 세대를 이어가고 있어요.',         pill:'5단계' }
+];
+
+const stageMarkerPos = [
+  { cx:55,  cy:185, emoji:'🌱',
+    pathD:'M55,185 C55,185 55,185 55,185' },
+  { cx:185, cy:152, emoji:'📗',
+    pathD:'M55,185 C90,173 130,161 185,152' },
+  { cx:330, cy:119, emoji:'🔥',
+    pathD:'M55,185 C90,173 130,161 185,152 C240,143 285,133 330,119' },
+  { cx:490, cy:85,  emoji:'🎖️',
+    pathD:'M55,185 C90,173 130,161 185,152 C240,143 285,133 330,119 C375,105 430,93 490,85' },
+  { cx:650, cy:55,  emoji:'👑',
+    pathD:'M55,185 C90,173 130,161 185,152 C240,143 285,133 330,119 C375,105 430,93 490,85 C545,75 595,63 650,52' },
+];
+
+function updateStageMarker(stageIdx) {
+  const pos = stageMarkerPos[Math.min(stageIdx, 4)];
+  const info = stageInfo[Math.min(stageIdx, 4)];
+  const marker   = document.getElementById('myMarker');
+  const label    = document.getElementById('myLabel');
+  const emojiEl  = document.getElementById('myMarkerEmoji');
+  const pathDone = document.getElementById('pathDone');
+  if (!marker || !emojiEl) return;
+
+  // 텍스트 갱신
+  const iconEl = document.getElementById('stageIcon');
+  const nameEl = document.getElementById('stageName');
+  const descEl = document.getElementById('stageDesc');
+  const pillEl = document.getElementById('stagePill');
+  if (iconEl) iconEl.textContent = info.icon;
+  if (nameEl) nameEl.textContent = info.name;
+  if (descEl) descEl.textContent = info.desc;
+  if (pillEl) pillEl.textContent = info.pill;
+
+  // 마커 이동
+  marker.setAttribute('transform', `translate(${pos.cx},${pos.cy})`);
+  if (label) label.setAttribute('transform', `translate(${pos.cx},${pos.cy - 28})`);
+  emojiEl.textContent = pos.emoji;
+
+  // 완료 구간 경로 업데이트
+  if (pathDone) pathDone.setAttribute('d', pos.pathD);
+
+  // 현재 단계 마커 강조 (파란 테두리 + 글로우)
+  for (let i = 1; i <= 5; i++) {
+    const g = document.getElementById('sm' + i);
+    if (!g) continue;
+    const circ = g.querySelector('circle');
+    if (!circ) continue;
+    if (i === stageIdx + 1) {
+      circ.setAttribute('stroke-width', '4.5');
+      circ.setAttribute('stroke', '#60A5FA');
+      g.style.filter = 'drop-shadow(0 0 10px rgba(96,165,250,0.8))';
+    } else {
+      circ.setAttribute('stroke-width', '3');
+      circ.setAttribute('stroke', 'white');
+      g.style.filter = (i === 5) ? 'url(#glowGold)' : '';
+    }
+  }
+}
+
+// ── 장인성 진단 (3요인 24문항, 7점 척도) ──
+const diagFactors = [
+  {
+    key:'orient', name:'일 지향성', color:'#4F46E5',
+    def:'가르치는 일의 기쁨을 누리며, 의미 있는 일을 통해 의미 있는 삶을 추구하려는 마음가짐',
+    brief:'가르치는 일에서 기쁨과 의미를 느끼고, 일과 삶이 같은 방향을 바라보는 마음가짐이에요.',
+    high:'가르치는 일에서 깊은 기쁨과 의미를 느끼고 계세요. 이 마음이 지치지 않도록 스스로를 잘 돌봐주세요.',
+    low:'요즘 가르치는 일의 즐거움을 느끼기 어려우셨을 수 있어요. 작은 보람의 순간을 절정 경험 일지에 기록하며 다시 의미를 찾아보는 건 어떨까요.',
+    items:[
+      '나는 가르치는 일을 하는 것이 행복하다',
+      '나는 교직을 통해 얻는 외적 보상(급여, 승진, 사회적 인정 등)만큼 가르치는 일 자체의 즐거움을 중시한다',
+      '나는 수업과 교육활동에 몰두하는 것이 즐겁다',
+      '나는 경제적으로 충분히 여유가 있는 상황에서도 교사로 일을 계속하고 싶다',
+      '가르치는 일은 나의 일상을 활기차게 해준다',
+      '교직은 내 삶의 중요한 부분을 차지한다',
+      '나는 가르치는 일을 통해 내 삶의 목적을 실현하고 싶다',
+      '내가 교직을 통해 지향하는 바는 내 삶의 방향과 일치한다',
+      '내 삶은 가르치는 일로 인해 더 가치있다'
+    ]
+  },
+  {
+    key:'proact', name:'주체적 일하기', color:'#0D9488',
+    def:'가르치는 일 자체에 집중하여 성실하고 정직하게 임하며, 확고한 소신과 원칙을 갖고 주체적으로 일하는 정도',
+    brief:'나만의 소신과 기준을 갖고, 책임감 있게 주체적으로 수업과 학급을 이끌어가는 태도예요.',
+    high:'확고한 교육 소신을 갖고 주체적으로 일하고 계시네요. 그 기준과 노하우를 교사 마당에서 후배들과 나눠보세요.',
+    low:'아직 나만의 기준을 세워가는 중이실 수 있어요. 멘토 매칭으로 선배 교사의 소신과 원칙을 들어보면 큰 도움이 될 거예요.',
+    items:[
+      '나는 더 잘 가르치기 위해 필요한 역량이 무엇인지 고민하며 일한다',
+      '나는 수업과 교육활동에 진지한 자세로 성의 있게 임한다',
+      '나는 책임감을 갖고 교사로서 주어진 역할을 충실히 수행한다',
+      '나는 가르치는 일이 힘들 때도 최선을 다한다',
+      '나는 가르칠 때 지키고자 하는 나만의 교육 소신과 원칙이 있다',
+      '나는 수업의 완성도에 대한 나만의 기준을 갖고 있다',
+      '나는 내 수업에 대한 타인의 평가만큼 스스로의 평가도 중시한다',
+      "내 수업과 학급 운영의 주체는 '나'라고 생각한다",
+      '나는 교육활동의 과정에서 자율성을 발휘하며 일한다'
+    ]
+  },
+  {
+    key:'create', name:'일의 창조', color:'#D97706',
+    def:'수업의 방식과 내용, 범위에서 새로움을 찾고 시도하는 개방적이고 창의적인 행동',
+    brief:'기존 방식에 머물지 않고 새로운 방법과 아이디어를 수업에 시도하는 창의적인 모습이에요.',
+    high:'끊임없이 새로운 시도를 하고 계시네요. 그 실험들을 매개물 갤러리에 기록해두면 나만의 자산이 됩니다.',
+    low:'새로운 시도가 부담스러우셨을 수 있어요. 교사 마당에서 다른 선생님들의 수업 사례를 살펴보며 작게 한 가지부터 바꿔보는 건 어떨까요.',
+    items:[
+      '나는 수업에 적용할 새로운 방법, 자료, 아이디어를 발견해낸다',
+      '나는 새롭게 배운 지식과 교수법을 나의 수업에 적극적으로 적용한다',
+      '나는 새로운 방식으로 가르치기를 시도한다',
+      '나는 참신한 방법으로 교실의 문제를 해결하고자 시도한다',
+      '나는 다른 분야에도 관심을 가지고 나의 수업에 적용한다',
+      '나는 수업 중이 아닐 때에도 가르치는 일과 관련한 아이디어를 얻는다'
+    ]
+  }
+];
+// 평탄화: 전체 24문항 (요인 인덱스·문항 인덱스 포함)
+const diagData = [];
+diagFactors.forEach((f, fi) => {
+  f.items.forEach((q, qi) => {
+    diagData.push({ key:`${f.key}_${qi}`, factor:f.key, factorIdx:fi, factorName:f.name, q });
+  });
+});
+const diagOpts = ['전혀\n아니다', '아니다', '약간\n아니다', '보통', '약간\n그렇다', '그렇다', '매우\n그렇다'];
+let diagScores = {};
+let radarInst = null;
+
+function initDiag() {
+  const container = document.getElementById('diagQuestions');
+  if (container.children.length > 0) return;
+  let html = '';
+  let qNo = 0;
+  diagFactors.forEach((f) => {
+    f.items.forEach((q, qi) => {
+      qNo++;
+      const key = `${f.key}_${qi}`;
+      html += `<div class="diag-question">
+        <div class="diag-q-label">${qNo}. ${q}</div>
+        <div class="diag-options">
+          ${diagOpts.map((o,i) => `<button class="diag-opt" onclick="selectDiag('${key}',${i+1},this)">${o.replace('\n','<br>')}</button>`).join('')}
+        </div>
+      </div>`;
+    });
+  });
+  container.innerHTML = html;
+}
+
+function selectDiag(key, val, btn) {
+  diagScores[key] = val;
+  btn.closest('.diag-options').querySelectorAll('.diag-opt').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// 요인별 평균 (7점 만점)
+function factorAverages() {
+  const result = {};
+  diagFactors.forEach(f => {
+    const vals = f.items.map((_, qi) => diagScores[`${f.key}_${qi}`]).filter(v => v != null);
+    result[f.key] = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+  });
+  return result;
+}
+
+function calcDiag() {
+  const total = diagData.length;
+  const filled = Object.keys(diagScores).length;
+  if (filled < total) { showToast('모든 문항에 답해주세요 (' + filled + '/' + total + ')'); return; }
+  const overall = (Object.values(diagScores).reduce((a,b)=>a+b,0) / total);
+  const favg = factorAverages();
+  document.getElementById('diagStat').textContent = overall.toFixed(1);
+
+  // 결과 피드백 — 세 척도 설명 + 점수별 맞춤 피드백
+  const fb = document.getElementById('diagFeedback');
+  fb.style.display = 'block';
+  const factorCards = diagFactors.map(f => {
+    const score = favg[f.key];
+    const isHigh = score >= 5;
+    const tone = isHigh ? f.high : f.low;
+    return `<div style="background:white;border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:14.5px;font-weight:700;color:${f.color};">${f.name}</span>
+        <span style="font-size:13px;font-weight:700;color:${f.color};background:${f.color}14;padding:3px 12px;border-radius:999px;">${score.toFixed(1)} / 7</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-tertiary);line-height:1.55;margin-bottom:8px;">${f.brief}</div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.65;padding-top:8px;border-top:1px solid var(--gray-100);">${isHigh ? '👍 ' : '🌱 '}${tone}</div>
+    </div>`;
+  }).join('');
+
+  fb.innerHTML = `
+    <div style="background:var(--primary-light);border:1px solid var(--primary-mid);border-radius:var(--radius);padding:1.1rem 1.25rem;margin-bottom:1rem;">
+      <div style="font-size:12px;font-weight:700;color:var(--primary);letter-spacing:0.03em;margin-bottom:6px;">✦ 자가진단 결과</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text-primary);">전체 평균 ${overall.toFixed(1)} / 7점</div>
+      <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;margin-top:6px;">아래 세 가지 영역에서 스스로를 어떻게 바라보는지 정리했어요. 점수보다 변화의 방향을 살펴보세요.</div>
+    </div>
+    ${factorCards}`;
+
+  // 요인별 점수 카드 (3개)
+  const summary = document.getElementById('scoreSummary');
+  summary.style.display = 'grid';
+  summary.style.gridTemplateColumns = 'repeat(3,1fr)';
+  summary.innerHTML = diagFactors.map(f => `
+    <div class="score-item">
+      <div class="score-num" style="color:${f.color};">${favg[f.key].toFixed(1)}</div>
+      <div class="score-label">${f.name}</div>
+    </div>`).join('');
+
+  // 레이더 차트 (3축)
+  document.getElementById('radarWrap').style.display = 'block';
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  if (radarInst) radarInst.destroy();
+  radarInst = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels: diagFactors.map(f=>f.name),
+      datasets:[{ label:'나의 장인적 일하기', data:diagFactors.map(f=>favg[f.key]), backgroundColor:'rgba(79,70,229,0.12)', borderColor:'#4F46E5', borderWidth:2, pointBackgroundColor:'#4F46E5', pointRadius:5 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, scales:{ r:{ min:0, max:7, ticks:{ stepSize:1, font:{size:10} }, pointLabels:{ font:{size:13,family:'Pretendard',weight:'600'} } } }, plugins:{ legend:{display:false} } }
+  });
+  showEncourage('🌟', '자가진단 완료! 스스로를 돌아봤어요');
+  document.getElementById('diagBtn').textContent = '다시 진단하기';
+  document.getElementById('diagBtn').onclick = () => {
+    diagScores = {};
+    document.querySelectorAll('.diag-opt').forEach(b=>b.classList.remove('on'));
+    document.getElementById('scoreSummary').style.display='none';
+    document.getElementById('radarWrap').style.display='none';
+    document.getElementById('diagFeedback').style.display='none';
+    document.getElementById('diagBtn').textContent='진단 결과 확인하기';
+    document.getElementById('diagBtn').onclick = calcDiag;
+  };
+}
+
+// ── 절정 경험 일지 ──
+let journals = [
+  { text:'수업 중 조용하던 학생이 처음으로 자발적으로 발표를 했다. 그 눈빛이 정말 빛났고, 교사가 되길 잘했다는 생각이 들었다.', emotion:'기쁨·보람', date:'오늘' },
+  { text:'학급 규칙을 학생들과 함께 만들었더니 스스로 지키는 모습이 보였다. 학생들이 배움의 주체가 되는 순간이었다.', emotion:'만족·평온', date:'3일 전' },
+  { text:'민원으로 힘들었는데 학생이 써준 편지를 읽었다. 내가 왜 이 일을 하는지 다시 기억났다.', emotion:'연결·사랑', date:'1주 전' }
+];
+
+function renderJournals() {
+  document.getElementById('journalList').innerHTML = journals.map(j => `
+    <div class="journal-item">
+      <div class="journal-dot"></div>
+      <div>
+        <div class="journal-emotion">${j.emotion}</div>
+        <div class="journal-text">${j.text}</div>
+        <div class="journal-meta">${j.date}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('journalCount').textContent = journals.length + '개';
+  document.getElementById('journalStat').textContent = journals.length;
+}
+
+function addJournal() {
+  const text = document.getElementById('journalInput').value.trim();
+  if (!text) { showToast('경험을 입력해주세요'); return; }
+  const sel = document.querySelector('#emotionTags .emotion-card-btn.on');
+  const emotion = sel ? sel.querySelector('.emotion-card-label').textContent : '기쁨·보람';
+  journals.unshift({ text, emotion, date:'방금' });
+  document.getElementById('journalInput').value = '';
+  document.querySelectorAll('#emotionTags .emotion-card-btn').forEach(b=>b.classList.remove('on'));
+  renderJournals();
+  showEncourage('💛', '소중한 순간을 기록했어요!');
+}
+
+function togEmotionCard(el) {
+  document.querySelectorAll('.emotion-card-btn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── 매개물 갤러리 ──
+let selectedMedIcon = '📝';
+let medPrivacy = 'private';
+
+// 수업 성찰 노트 제거됨
+const sharedMeds = [
+  { icon:'🗣️', name:'학부모 소통 템플릿', desc:'민원 상황별 소통 방법과 실제 사용한 문자 템플릿 모음입니다. 10가지 상황별로 정리했어요.',
+    author:'박준혁', years:'17년차', tags:['#학부모소통','#민원대응'],
+    reactions:[{e:'👍',label:'도움됐어요',count:31},{e:'💡',label:'영감받았어요',count:19},{e:'❤️',label:'공감해요',count:27}],
+    comments:[{av:'김S',name:'하늘빛교사',text:'이거 정말 필요했어요. 민원 문자 어떻게 써야 할지 매번 고민했는데 감사합니다!'},{av:'정W',name:'달빛선생님',text:'특히 감정적인 학부모 상황 템플릿이 실용적이에요.'}]
+  },
+  { icon:'📊', name:'학생 성장 관찰 기록지', desc:'학생 한 명 한 명의 성장을 추적하는 관찰 기록 양식이에요. 월 1회 작성으로 세특 작성이 훨씬 수월해졌어요.',
+    author:'이지은', years:'14년차', tags:['#생활기록부','#세특'],
+    reactions:[{e:'👍',label:'도움됐어요',count:22},{e:'💡',label:'영감받았어요',count:15},{e:'❤️',label:'공감해요',count:9}],
+    comments:[{av:'박J',name:'꽃피는교사',text:'세특 쓸 때 이게 없으면 진짜 막막하죠. 꼼꼼하게 만들어주셨네요.'}]
+  },
+  { icon:'🎯', name:'프로젝트 수업 설계 틀', desc:'주제 중심 프로젝트 수업을 설계하는 단계별 프레임워크입니다. 20년 동안 개선하면서 만들어온 틀이에요.',
+    author:'최현수', years:'20년차', tags:['#프로젝트수업','#수업노하우'],
+    reactions:[{e:'👍',label:'도움됐어요',count:18},{e:'💡',label:'영감받았어요',count:24},{e:'❤️',label:'공감해요',count:13}],
+    comments:[{av:'이M',name:'나무그늘쌤',text:'프로젝트 수업 설계가 항상 어렵었는데 이 틀 따라 하니까 훨씬 체계적으로 됐어요!'},{av:'김S',name:'별빛교사123',text:'20년의 내공이 느껴지는 자료네요 감사합니다 🙏'}]
+  },
+  { icon:'📝', name:'수업 성찰 루틴', desc:'매 수업 후 3분 성찰 기록 방법. 10년간 쌓아온 나만의 루틴이에요.',
+    author:'김서연', years:'22년차', tags:['#성찰루틴','#수업개선'],
+    reactions:[{e:'👍',label:'도움됐어요',count:14},{e:'💡',label:'영감받았어요',count:8},{e:'❤️',label:'공감해요',count:11}],
+    comments:[{av:'박J',name:'구름교사',text:'저도 비슷한 루틴 쓰는데 3분이 딱 좋더라고요.'},{av:'이M',name:'별이되는쌤',text:'수업 직후 바로 적는 게 포인트네요.'}]
+  }
+];
+
+const myMeds = [
+  { icon:'📚', name:'수업 자료 모음', desc:'3년간 만들어온 국어 수업 자료들' },
+  { icon:'💬', name:'학생 상담 일지', desc:'학생별 상담 내용과 성장 기록' },
+  { icon:'🏫', name:'학급 문화 루틴', desc:'아침 루틴, 자리 배치, 모둠 규칙 등' },
+  { icon:'✉️', name:'학생 피드백 모음', desc:'학생들이 써준 편지와 피드백 모음' }
+];
+
+let userReacted = {};
+let sharedComments = sharedMeds.map(m => [...m.comments]);
+let filteredSharedMeds = null;
+
+function switchGalleryTab(tab, btn) {
+  document.querySelectorAll('.gallery-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('gtab-my').style.display = tab === 'my' ? 'block' : 'none';
+  document.getElementById('gtab-shared').style.display = tab === 'shared' ? 'block' : 'none';
+  if (tab === 'shared') renderSharedMeds(sharedMeds);
+}
+
+function selectMedIcon(btn, icon) {
+  document.querySelectorAll('#medIconTags .tag').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  selectedMedIcon = icon;
+  const isExp = icon === '🔬';
+  const expForm = document.getElementById('experimentForm');
+  const normForm = document.getElementById('normalMedForm');
+  if (expForm) expForm.style.display = isExp ? 'block' : 'none';
+  if (normForm) normForm.style.display = isExp ? 'none' : 'block';
+}
+
+function setPrivacy(type, btn) {
+  medPrivacy = type;
+  document.getElementById('privBtn').classList.toggle('on', type === 'private');
+  document.getElementById('pubBtn').classList.toggle('on', type === 'public');
+}
+
+function renderGallery() {
+  const my = document.getElementById('myMediators');
+  if (!my) return;
+  my.innerHTML = myMeds.map(m => `
+    <div class="mediator-card">
+      <div class="mediator-icon">${m.icon}</div>
+      <div class="mediator-name">${m.name}</div>
+      <div class="mediator-desc">${m.desc}</div>
+    </div>`).join('') +
+    `<div class="add-mediator-card" onclick="document.getElementById('newMedName').focus()">
+      <span style="font-size:24px">+</span><span>아래 폼으로 추가</span>
+    </div>`;
+  document.getElementById('myMedCount').textContent = myMeds.length + '개';
+}
+
+function addMyMed() {
+  const name = document.getElementById('newMedName').value.trim();
+  const desc = document.getElementById('newMedDesc').value.trim();
+  if (!name) { showToast('이름을 입력해주세요'); return; }
+  myMeds.push({ icon: selectedMedIcon, name, desc });
+  document.getElementById('newMedName').value = '';
+  document.getElementById('newMedDesc').value = '';
+  renderGallery();
+  showEncourage('📎', '매개물이 추가됐어요!');
+  showToast(medPrivacy === 'public' ? '매개물이 추가되고 공유됐어요 ✓' : '나만의 매개물이 추가됐어요 ✓');
+}
+
+function filterSharedMeds() {
+  const q = document.getElementById('sharedMedSearch').value.trim().replace('#','');
+  if (!q) { renderSharedMeds(sharedMeds); return; }
+  const filtered = sharedMeds.filter(m => m.name.includes(q) || m.desc.includes(q) || (m.tags||[]).some(t=>t.includes(q)));
+  renderSharedMeds(filtered);
+}
+
+function quickSharedSearch(tag) {
+  document.getElementById('sharedMedSearch').value = tag;
+  filterSharedMeds();
+}
+
+function renderSharedMeds(list) {
+  const arr = list || sharedMeds;
+  const container = document.getElementById('sharedMedList');
+  if (arr.length === 0) { container.innerHTML = '<p style="text-align:center;color:var(--text-tertiary);padding:2rem;font-size:14px;">검색 결과가 없어요</p>'; return; }
+  container.innerHTML = arr.map((m, idx) => {
+    const realIdx = sharedMeds.indexOf(m);
+    return `<div class="shared-med-card">
+      <div class="shared-med-header">
+        <div class="shared-med-icon">${m.icon}</div>
+        <div class="shared-med-meta">
+          <div class="shared-med-name">${m.name}</div>
+          <div class="shared-med-author">${m.author} 선생님 · ${m.years}</div>
+        </div>
+      </div>
+      <div class="shared-med-body">${m.desc}</div>
+      <div style="margin-bottom:0.6rem;">${(m.tags||[]).map(t=>`<span class="hashtag" onclick="quickSharedSearch('${t}')">${t}</span>`).join('')}</div>
+      <div class="reaction-row">
+        ${m.reactions.map((r, ri) => `
+          <button class="reaction-btn ${userReacted[realIdx+'-'+ri] ? 'reacted' : ''}"
+            onclick="toggleReact(${realIdx},${ri},this)">
+            ${r.e} ${r.label} <span id="rc-${realIdx}-${ri}">${r.count}</span>
+          </button>`).join('')}
+      </div>
+      <div class="comment-section">
+        <div id="comments-${realIdx}">
+          ${(sharedComments[realIdx]||[]).map(c => `
+            <div class="comment-item">
+              <div class="comment-avatar">${c.av}</div>
+              <div class="comment-bubble">
+                <div class="comment-author">${c.name}</div>
+                <div class="comment-text">${c.text}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="comment-input-row">
+          <input type="text" id="ci-${realIdx}" placeholder="댓글을 남겨보세요..." onkeydown="if(event.key==='Enter')addComment(${realIdx})"/>
+          <button class="comment-send-btn" onclick="addComment(${realIdx})">남기기</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleReact(medIdx, reactIdx, btn) {
+  const key = medIdx + '-' + reactIdx;
+  const countEl = document.getElementById('rc-' + medIdx + '-' + reactIdx);
+  if (!countEl) return;
+  if (userReacted[key]) {
+    userReacted[key] = false;
+    sharedMeds[medIdx].reactions[reactIdx].count--;
+    btn.classList.remove('reacted');
+  } else {
+    userReacted[key] = true;
+    sharedMeds[medIdx].reactions[reactIdx].count++;
+    btn.classList.add('reacted');
+  }
+  countEl.textContent = sharedMeds[medIdx].reactions[reactIdx].count;
+}
+
+function addComment(medIdx) {
+  const input = document.getElementById('ci-' + medIdx);
+  const text = input.value.trim();
+  if (!text) return;
+  sharedComments[medIdx].push({ av:'나', name: userNick });
+  sharedComments[medIdx][sharedComments[medIdx].length-1].text = text;
+  input.value = '';
+  const container = document.getElementById('comments-' + medIdx);
+  const div = document.createElement('div');
+  div.className = 'comment-item';
+  div.innerHTML = `
+    <div class="comment-avatar" style="background:var(--primary);color:white;">나</div>
+    <div class="comment-bubble">
+      <div class="comment-author">${userNick}</div>
+      <div class="comment-text">${text}</div>
+    </div>`;
+  container.appendChild(div);
+  showToast('댓글을 남겼어요 ✓');
+}
+
+// ── 교사 마당 ──
+const postData = [
+  { space:'masters', type:'study', avatar:'이M', avC:'av-indigo', name:'달빛스터디', badge:'👑 장인 교사', badgeC:'badge-master post-tag-master', time:'2시간 전', cat:'논문 스터디', catC:'badge-teal', content:'학생을 가르침의 대상이 아니라 함께 배우는 동반자로 바라보기 시작했더니 수업 설계가 완전히 달라지더라고요. 학생이 스스로 참여하게 만드는 작은 장치들을 정리해봤습니다.', likes:24, comments:8, tags:['#학생참여','#수업설계'] },
+  { space:'masters', type:'case', avatar:'최H', avC:'av-teal', name:'파란하늘쌤', badge:'🎖️ 경력 교사', badgeC:'badge-plateau post-tag-plateau', time:'어제', cat:'수업 사례', catC:'badge-teal', content:'20년간 수학 수업을 하면서 만들어온 나만의 매개물들을 정리해봤어요. 학생별 오답 패턴 분석 방법, 수업 루틴, 질문 카드 등을 공유합니다.', likes:41, comments:15, tags:['#수업노하우','#매개물'] },
+  { space:'masters', type:'discuss', avatar:'정W', avC:'av-blue', name:'철학교사J', badge:'🎖️ 경력 교사', badgeC:'badge-plateau post-tag-plateau', time:'3일 전', cat:'철학 토론', catC:'badge-amber', content:'교사의 번아웃이 개인 문제가 아니라 구조적 문제라는 걸 10년 만에 깨달았어요. 기능적 자활력이라는 개념이 정말 와닿습니다.', likes:67, comments:32, tags:['#번아웃극복','#교직의미'] },
+  { space:'masters', type:'law', avatar:'박J', avC:'av-teal', name:'교권지킴이', badge:'🎖️ 경력 교사', badgeC:'badge-plateau post-tag-plateau', time:'4일 전', cat:'교권 정보', catC:'badge-blue', content:'교권보호법 개정 이후 달라진 점 정리해봤어요. 교육활동 침해 시 학교장 즉시 조치 조항, 교원보호공제회 법률지원 신청 방법을 공유합니다.', likes:88, comments:21, tags:['#교권보호','#법률정보'] },
+  { space:'masters', type:'resource', avatar:'김S', avC:'av-blue', name:'별빛교사123', badge:'🔥 숙련 교사', badgeC:'badge-skilled post-tag-skilled', time:'1주 전', cat:'자료 나눔', catC:'badge-indigo', content:'수업 자료와 도구를 어떻게 다루느냐가 교사로서의 정체성에도 영향을 준다는 걸 요즘 많이 느껴요. 제가 오래 다듬어온 수업 자료 정리법을 PDF로 공유할게요. 링크는 댓글에 남깁니다.', likes:33, comments:11, tags:['#수업자료','#교사정체성'] }
+];
+
+const growthData = [
+  { type:'worry', avatar:'나A', avC:'av-blue', name:'3년차국어쌤', badge:'🌱 새싹 교사', badgeC:'badge-sprout post-tag-sprout', time:'1시간 전', cat:'💭 고민 나눔', catC:'badge-amber', content:'학부모가 수업 방식이 마음에 안 든다고 계속 문자를 보내는데 어떻게 대응해야 할지 모르겠어요. 교감 선생님께 말씀드려야 할까요?', likes:5, comments:3, tags:['#학부모민원'] },
+  { type:'share', avatar:'박B', avC:'av-teal', name:'새내기수학쌤', badge:'📗 성장 교사', badgeC:'badge-growing post-tag-growing', time:'어제', cat:'✨ 작은 성공', catC:'badge-teal', content:'오늘 처음으로 모둠 프로젝트 수업을 해봤는데 생각보다 학생들이 엄청 적극적으로 참여했어요! 작은 성공이지만 정말 뿌듯했습니다 😊', likes:18, comments:7, tags:['#수업성공','#성장'] },
+  { type:'question', avatar:'이C', avC:'av-indigo', name:'초임영어쌤23', badge:'🌱 새싹 교사', badgeC:'badge-sprout post-tag-sprout', time:'2일 전', cat:'❓ 질문 있어요', catC:'badge-blue', content:'수업 중 산만한 학생을 어떻게 지도해야 할까요? 혼내면 관계가 나빠질까봐 걱정이고, 그냥 두자니 다른 학생들에게도 영향이 가고... 경험 있으신 선생님들의 조언이 필요해요!', likes:12, comments:9, tags:['#생활지도','#산만한학생'] }
+];
+
+let likeCounts = {};
+postData.forEach((_,i) => { likeCounts['m'+i] = postData[i].likes; });
+growthData.forEach((_,i) => { likeCounts['g'+i] = growthData[i].likes; });
+
+let currentGrowthType = 'worry';
+let currentMasterType = 'study';
+
+function switchCommunityTab(tab, btn) {
+  document.querySelectorAll('.community-main-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ctab-masters').style.display = tab === 'masters' ? 'block' : 'none';
+  document.getElementById('ctab-growth').style.display = tab === 'growth' ? 'block' : 'none';
+  if (tab === 'masters') renderPostsTo('all', 'masters');
+  if (tab === 'growth') renderPostsTo('all', 'growth');
+}
+
+// 장인의 서재 댓글 저장소
+const masterComments = {};
+
+function renderPostsTo(type, space) {
+  const targetId = space === 'masters' ? 'posts-masters' : 'posts-growth';
+  const data = space === 'masters' ? postData : growthData;
+  const filtered = type === 'all' ? data : data.filter(p => p.type === type);
+  document.getElementById(targetId).innerHTML = filtered.map((p, i) => {
+    const actualKey = space === 'masters' ? 'm'+postData.indexOf(p) : 'g'+growthData.indexOf(p);
+    const cnt = likeCounts[actualKey] || p.likes;
+    if (!masterComments[actualKey]) masterComments[actualKey] = p.comments || 0;
+    const commentCountId = 'cc-' + actualKey;
+    const commentSectionId = 'cs-' + actualKey;
+
+    // 장인의 서재 · 초보 교사 마당 모두 댓글 기능 활성화 (크레딧 적립은 장인의 서재만)
+    const placeholder = space === 'masters' ? '댓글 달기 (댓글 1개 = ⭐ 크레딧 +1)' : '댓글로 응원하거나 경험을 나눠보세요';
+    const commentSection = `
+      <div id="${commentSectionId}" style="display:none;margin-top:0.75rem;border-top:1px solid var(--border);padding-top:0.75rem;">
+        <div id="cl-${actualKey}" style="margin-bottom:8px;"></div>
+        <div class="comment-input-row">
+          <input type="text" id="mci-${actualKey}" placeholder="${placeholder}" onkeydown="if(event.key==='Enter')addBoardComment('${actualKey}')"/>
+          <button class="comment-send-btn" onclick="addBoardComment('${actualKey}')">남기기</button>
+        </div>
+      </div>`;
+
+    const commentBtn = `<button class="post-action" onclick="toggleCommentSection('${commentSectionId}')">✎ <span id="${commentCountId}">${masterComments[actualKey]}</span> 댓글</button>`;
+
+    // 장인의 서재 첨부파일 표시
+    const attachmentChip = p.attachment ? `
+      <a href="${p.attachment.url}" download="${p.attachment.name}" class="attachment-chip" title="${p.attachment.name} 다운로드">
+        📎 ${p.attachment.name}<span class="attachment-size">${p.attachment.size}</span>
+      </a>` : '';
+
+    return `<div class="post-card">
+      <div class="post-header">
+        <div class="avatar ${p.avC}" style="width:38px;height:38px;font-size:13px;">${p.avatar}</div>
+        <div>
+          <div class="post-author">${p.name} <span class="badge ${p.badgeC}">${p.badge}</span></div>
+          <div class="post-time">${p.time} · <span class="badge ${p.catC} post-tag">${p.cat}</span></div>
+        </div>
+      </div>
+      <div class="post-content">${p.content}</div>
+      ${attachmentChip}
+      <div style="margin-bottom:0.6rem;">${(p.tags||[]).map(t=>`<span class="hashtag" onclick="quickUnifiedSearch('${t}')">${t}</span>`).join('')}</div>
+      <div class="post-footer">
+        <button class="post-action" onclick="likePostNew('${actualKey}',this)"><span>♡</span> <span class="lnum">${cnt}</span></button>
+        ${commentBtn}
+      </div>
+      ${commentSection}
+    </div>`;
+  }).join('') || '<p style="text-align:center;color:var(--text-tertiary);padding:1.5rem;font-size:14px;">해당 글이 없어요</p>';
+}
+
+function toggleCommentSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function addBoardComment(key) {
+  const input = document.getElementById('mci-' + key);
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  // 댓글 표시
+  const list = document.getElementById('cl-' + key);
+  if (list) {
+    const div = document.createElement('div');
+    div.className = 'comment-item';
+    div.innerHTML = `
+      <div class="comment-avatar" style="background:var(--primary);color:white;">나</div>
+      <div class="comment-bubble">
+        <div class="comment-author">${userNick}</div>
+        <div class="comment-text">${text}</div>
+      </div>`;
+    list.appendChild(div);
+  }
+
+  // 댓글 수 증가
+  masterComments[key] = (masterComments[key] || 0) + 1;
+  const countEl = document.getElementById('cc-' + key);
+  if (countEl) countEl.textContent = masterComments[key];
+
+  // 장인의 서재(키가 m으로 시작)에서 작성한 댓글만 크레딧 적립
+  if (key.startsWith('m')) {
+    userCredits++;
+    updateCreditDisplay();
+    showCreditToast('+1 크레딧 획득! 댓글로 함께 성장해요 ⭐');
+  } else {
+    showToast('댓글을 남겼어요 ✓');
+  }
+}
+
+function tabFilter(el, type, space) {
+  const parentEl = space === 'masters' ? document.getElementById('ctab-masters') : document.getElementById('ctab-growth');
+  parentEl.querySelectorAll('.community-tabs .tag').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  renderPostsTo(type, space);
+}
+
+function likePostNew(key, btn) {
+  likeCounts[key] = (likeCounts[key] || 0) + 1;
+  btn.querySelector('span').textContent = '♥';
+  btn.querySelector('.lnum').textContent = likeCounts[key];
+  btn.style.color = 'var(--primary)';
+  btn.onclick = null;
+}
+
+function selectGrowthType(type, btn) {
+  currentGrowthType = type;
+  document.querySelectorAll('[id^="gtype-"]').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function selectMasterType(type, btn) {
+  currentMasterType = type;
+  document.querySelectorAll('[id^="mtype-"]').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function addGrowthPost() {
+  const text = document.getElementById('growthPostInput').value.trim();
+  if (!text) { showToast('내용을 입력해주세요'); return; }
+  const typeMap = { worry:'💭 고민 나눔', question:'❓ 질문 있어요', share:'✨ 작은 성공' };
+  const catCMap = { worry:'badge-amber', question:'badge-blue', share:'badge-teal' };
+  const newPost = { type:currentGrowthType, avatar:'나', avC:'av-blue', name:userNick, badge:'🌱 새싹 교사', badgeC:'badge-sprout post-tag-sprout', time:'방금', cat:typeMap[currentGrowthType], catC:catCMap[currentGrowthType], content:text, likes:0, comments:0, tags:[] };
+  growthData.unshift(newPost);
+  likeCounts['g0'] = 0;
+  document.getElementById('growthPostInput').value = '';
+  renderPostsTo('all', 'growth');
+  showEncourage('🌱', '고민을 나눴어요. 선배 선생님들이 답해줄 거예요!');
+}
+
+// ── 장인의 서재 첨부파일 ──
+let selectedMasterFile = null; // { name, size, url }
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + 'B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + 'KB';
+  return (bytes/1024/1024).toFixed(1) + 'MB';
+}
+
+function onMasterFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  // 데모용 용량 제한 (10MB)
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('파일은 10MB 이하만 첨부할 수 있어요');
+    event.target.value = '';
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  selectedMasterFile = { name: file.name, size: formatFileSize(file.size), url };
+  document.getElementById('masterFileChipName').textContent = `${file.name} (${selectedMasterFile.size})`;
+  document.getElementById('masterFileChip').style.display = 'inline-flex';
+}
+
+function clearMasterFile() {
+  selectedMasterFile = null;
+  document.getElementById('masterFileInput').value = '';
+  document.getElementById('masterFileChip').style.display = 'none';
+}
+
+function addMasterPost() {
+  const text = document.getElementById('masterPostInput').value.trim();
+  if (!text) { showToast('내용을 입력해주세요'); return; }
+  const typeMap = { study:'📚 논문 스터디', case:'🎓 수업 사례', discuss:'💬 철학 토론', law:'⚖️ 교권 정보', resource:'📎 자료 나눔' };
+  const catCMap = { study:'badge-teal', case:'badge-teal', discuss:'badge-amber', law:'badge-blue', resource:'badge-indigo' };
+  const newPost = { type:currentMasterType, avatar:'나M', avC:'av-blue', name:userNick, badge:'🎖️ 경력 교사', badgeC:'badge-plateau post-tag-plateau', time:'방금', cat:typeMap[currentMasterType], catC:catCMap[currentMasterType], content:text, likes:0, comments:0, tags:[], attachment: selectedMasterFile };
+  postData.unshift(newPost);
+  likeCounts['m0'] = 0;
+  document.getElementById('masterPostInput').value = '';
+  clearMasterFile();
+  renderPostsTo('all', 'masters');
+  showEncourage('🏔️', '자료를 나눠주셨어요. 감사합니다!');
+}
+
+// ── 통합 검색 ──
+function doUnifiedSearch() {
+  const q = document.getElementById('unifiedSearch').value.trim().replace('#','');
+  if (!q) { document.getElementById('unifiedResults').innerHTML = ''; return; }
+  const allPosts = [...postData, ...growthData];
+  const matchedPosts = allPosts.filter(p => p.content.includes(q) || (p.tags||[]).some(t=>t.includes(q)) || p.cat.includes(q));
+  let html = '';
+  if (matchedPosts.length === 0) {
+    html = '<p style="font-size:14px;color:var(--text-tertiary);padding:0.75rem;">검색 결과가 없어요</p>';
+  } else {
+    html += `<p style="font-size:12px;color:var(--text-tertiary);margin:8px 0 6px;">게시글 ${matchedPosts.length}건</p>`;
+    html += matchedPosts.map(p => `<div style="background:var(--gray-50);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:6px;"><div style="font-size:13.5px;font-weight:600;color:var(--text-primary);">${p.name} · ${p.cat}</div><div style="font-size:13px;color:var(--text-secondary);margin-top:3px;">${p.content.slice(0,80)}...</div></div>`).join('');
+  }
+  document.getElementById('unifiedResults').innerHTML = html;
+  document.getElementById('unifiedResults').scrollIntoView({behavior:'smooth'});
+}
+
+function quickUnifiedSearch(tag) {
+  document.getElementById('unifiedSearch').value = tag;
+  doUnifiedSearch();
+  document.getElementById('unifiedSearch').scrollIntoView({ behavior:'smooth' });
+}
+
+// ── 모달 ──
+function openModal(name,meta) {
+  currentMentor=name;
+  document.getElementById('modalTitle').textContent=name+'께 연결 요청';
+  document.getElementById('modalBody').textContent=name+' ('+meta+')께 멘토링 연결 요청을 보낼게요. 닉네임('+userNick+')으로 요청이 발송돼요.';
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function confirmConnect(){closeModal();showToast(currentMentor+'께 연결 요청을 보냈어요 ✓');}
+
+// ── 크레딧 시스템 ──
+let userCredits = 0;
+
+function updateCreditDisplay() {
+  document.querySelectorAll('.credit-display').forEach(el => {
+    el.textContent = userCredits;
+  });
+}
+
+function showCreditToast(msg) {
+  let ct = document.getElementById('creditToast');
+  if (!ct) {
+    ct = document.createElement('div');
+    ct.id = 'creditToast';
+    ct.className = 'credit-toast';
+    document.body.appendChild(ct);
+  }
+  ct.textContent = msg;
+  ct.classList.add('show');
+  setTimeout(() => ct.classList.remove('show'), 2800);
+}
+
+
+// 초기화
+renderPostsTo('all', 'masters');
+renderPostsTo('all', 'growth');
+</script>
+</body>
+</html>
